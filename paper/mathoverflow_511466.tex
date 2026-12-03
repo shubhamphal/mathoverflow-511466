@@ -1,0 +1,803 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Formal-Rational Functions on Thickenings of the Projective Line]{Fields of Formal-Rational Functions on Standard and Lacunary Formal Thickenings of the Projective Line}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 14B20; Secondary 13F25, 14D15, 14H45}
+\keywords{Formal schemes, formal thickenings, projective line, formal-rational functions, formal GAGA, Weierstrass preparation, lacunary power series, Hasse derivatives}
+
+\begin{document}
+
+\begin{abstract}
+We answer all three questions posed by Timofey on MathOverflow (Question 511466) in the affirmative over an arbitrary base field $k$ of any characteristic, and establish multi-parameter generalizations describing both the algebraic and the purely constant regimes for fields of formal-rational functions on two-chart formal thickenings of the projective line $\mathbb{P}^1_k$. Given the formal chart ring $B = k[x][[t]]$ and the formal overlap ring $A = k[x, x^{-1}][[t]]$, every pair of elements $u, w \in A$ with $u \equiv x^{-1} \pmod{t}$ and $w \equiv x^s t \pmod{t^2}$ ($s \in \mathbb{Z}$) determines a unique $(t)$-adically continuous $k$-algebra automorphism $\varphi$ of $A$ with $\varphi(x) = u$ and $\varphi(t) = w$, gluing two copies of $\mathrm{Spf}\, B$ to a formal thickening $\mathfrak{X}_\varphi$ of $\mathbb{P}^1_k$ with normal bundle $\mathcal{O}_{\mathbb{P}^1}(-s)$ and formal-rational function field $\mathcal{M}(\mathfrak{X}_\varphi) = \{f / g \in \mathrm{Frac}(B) : \varphi(f) / \varphi(g) \in \mathrm{Frac}(B)\}$. First, for every integer $d \ge 1$, the standard transition $\varphi_{1, d}(x) = x^{-1}$, $\varphi_{1, d}(t) = t x^{-d}$ satisfies $\mathcal{M}(\mathfrak{X}_{\varphi_{1, d}}) = k(x, t)$ and has global formal function ring $k$ (giving $\mathcal{M}(\mathfrak{X}_1) = k(x, t)$ at $d = 1$), whereas at $d = 0$ one obtains $\mathrm{Frac}(k[[t]][x]) \supsetneq k(x, t)$ and for every $d = -m < 0$ already the global formal function ring contains elements outside $k(x, t)$. Second, for every threshold $m \ge 1$ and all integer exponents $2 \le a < b$, the explicit lacunary transition $\varphi_{m, a, b}(x) = x^{-1} + \sum_{j \ge m} t^{j^a} x^{-j}$, $\varphi_{m, a, b}(t) = t x^{-1} + \sum_{j \ge \max(m, 2)} t^{j^b} x^{-j}$ glues $\mathbb{P}^1_k$ with ample normal bundle $\mathcal{O}_{\mathbb{P}^1}(1)$ and satisfies $\mathcal{M}(\mathfrak{X}_{\varphi_{m, a, b}}) = k$ over every field $k$; setting $(m, a, b) = (1, 2, 3)$ yields $\mathcal{M}(\mathfrak{X}_2) = k$. The proof combines a formal Weierstrass preparation theorem in $B$, a one-sided formal GAGA descent to a finite $k[t]$-linear recurrence among the $x^{-j}$-coefficient polynomials, a piecewise-convex superadditive degree envelope isolating single-giant-jump derivations in narrow exponent windows, and Frobenius iteration in positive characteristic. Third, the subfamily $\Phi_r = \varphi_{r + 3, 2, 3}$ ($r \ge 0$) furnishes countably infinitely many explicit wild transitions with normal bundle $\mathcal{O}_{\mathbb{P}^1}(1)$ and formal-rational function field $k$, agreeing with $\varphi_1$ modulo $t^{(r + 3)^2}$, obstructed against $\varphi_1$ at order $t^{(r + 3)^2}$, and pairwise inequivalent under all $(t)$-preserving chart automorphisms, including chart reversal.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Let $k$ be an arbitrary field, of characteristic zero or prime characteristic $p > 0$. Write
+
+\[
+B = k[x][[t]], \qquad A = k[x, x^{-1}][[t]]
+\]
+for the rings of formal power series in one variable $t$ with coefficients in the polynomial ring $k[x]$ and the Laurent polynomial ring $k[x, x^{-1}]$, respectively, equipped with the natural injective $k$-algebra inclusion $\iota : B \hookrightarrow A$ sending $\sum_{n \ge 0} f_n(x) t^n$ to $\sum_{n \ge 0} f_n(x) t^n$ and the polynomial embedding $k[x][t] \hookrightarrow B$. Because $k[x]$ and $k[x, x^{-1}]$ are integral domains, both $B$ and $A$ are two-dimensional Noetherian integral domains that are $(t)$-adically separated and complete.
+
+Given a $k$-algebra automorphism $\varphi : A \xrightarrow{\sim} A$ satisfying the gluing conditions
+
+\[
+\varphi(x) \equiv x^{-1} \pmod{t}, \qquad
+\varphi(t) \equiv 0 \pmod{t}, \qquad
+[t^1]\,\varphi(t) = x^s
+\]
+for some integer $s \in \mathbb{Z}$, gluing two copies $\mathfrak{U}_0 = \mathrm{Spf}\, B$ and $\mathfrak{U}_\infty = \mathrm{Spf}\, B$ along their common open formal subscheme $\mathfrak{U}_{0 \infty} = \mathrm{Spf}\, A$ via $\varphi$ produces a smooth two-dimensional locally Noetherian formal scheme $\mathfrak{X}_\varphi$ over $k$. The ideal $(t) \subset B$ on the two charts patches (since $\varphi(t) \in t A$ and $x^s \in k[x, x^{-1}]^\times$) to an ideal of definition $\mathcal{I}_\varphi \subset \mathcal{O}_{\mathfrak{X}_\varphi}$ whose reduced closed subscheme is the projective line $\mathbb{P}^1_k$, with conormal sheaf $\mathcal{I}_\varphi / \mathcal{I}_\varphi^2 \cong \mathcal{O}_{\mathbb{P}^1}(s)$ and normal bundle $\mathcal{N}_{\mathfrak{X}_\varphi} = (\mathcal{I}_\varphi / \mathcal{I}_\varphi^2)^\vee \cong \mathcal{O}_{\mathbb{P}^1}(-s)$. In particular, when $s = -1$, the transition $\varphi$ glues the reduced projective line $\mathbb{P}^1_k$ with ample normal bundle $\mathcal{O}_{\mathbb{P}^1}(1)$, matching the formal neighborhood of a projective line in the projective plane $\mathbb{P}^2_k$ to first infinitesimal order.
+
+Following Grothendieck \cite{Gro61}, Hironaka \cite{Hir68}, Hironaka and Matsumura \cite{HM68}, and B\u{a}descu \cite{Bad04}, the ring of formal-rational functions $\mathcal{M}(\mathfrak{X}_\varphi)$ of the connected smooth formal scheme $\mathfrak{X}_\varphi$ is a field extending $k$, realized concretely in the chart $\mathfrak{U}_0$ as the subfield of $\mathrm{Frac}(B)$ consisting of those fractions $f / g$ ($f, g \in B$, $g \neq 0$) that are \emph{$\varphi$-compatible}, meaning that there exist $f', g' \in B$ with $g' \neq 0$ such that
+
+\[
+\varphi(\iota(f)) \, \iota(g') = \iota(f') \, \varphi(\iota(g)) \qquad \text{in } A.
+\]
+Similarly, a chart series $f \in B$ is \emph{globally regular} on $\mathfrak{X}_\varphi$, defining an element of $H^0(\mathfrak{X}_\varphi, \mathcal{O}_{\mathfrak{X}_\varphi})$, if there exists $f' \in B$ such that $\varphi(\iota(f)) = \iota(f')$ in $A$. When the normal bundle $\mathcal{N}_{\mathfrak{X}_\varphi}$ is ample ($s = -d$ with $d \ge 1$), a theorem of Hartshorne \cite[Theorem 6.7]{Har68} (see also \cite{Har70} and Gieseker \cite{Gie77}) shows that the transcendence degree of $\mathcal{M}(\mathfrak{X}_\varphi)$ over $k$ is at most $\dim \mathfrak{X}_\varphi = 2$, and that $\mathcal{M}(\mathfrak{X}_\varphi)$ is finitely generated over $k$ whenever equality holds. On the other hand, because $H^1(\mathbb{P}^1_k, \mathcal{T}_{\mathbb{P}^1_k} \otimes \mathcal{O}_{\mathbb{P}^1}(-n)) = H^1(\mathbb{P}^1_k, \mathcal{O}_{\mathbb{P}^1}(2 - n))$ is nonzero for all $n \ge 4$ and $H^1(\mathbb{P}^1_k, \mathcal{O}_{\mathbb{P}^1}(1 - n))$ is nonzero for all $n \ge 3$, formal neighborhoods of $\mathbb{P}^1_k$ with normal bundle $\mathcal{O}_{\mathbb{P}^1}(1)$ admit infinitely many higher-order infinitesimal deformations and need not be algebraizable \cite{Bad04,Har68,HM68}.
+
+On MathOverflow \cite{Tim26}, Timofey introduced the two explicit transitions $\varphi_1$ and $\varphi_2$ on $A = k[x, x^{-1}][[t]]$ over an arbitrary field $k$ defined by
+
+\[
+\varphi_1(x) = x^{-1}, \qquad \varphi_1(t) = t x^{-1},
+\]
+and
+
+\[
+\varphi_2(x) = x^{-1} + \sum_{j = 1}^{\infty} t^{j^2} x^{-j}, \qquad
+\varphi_2(t) = \sum_{j = 1}^{\infty} t^{j^3} x^{-j},
+\]
+with associated formal schemes $\mathfrak{X}_1$ and $\mathfrak{X}_2$ (both having reduced scheme $\mathbb{P}^1_k$ and ample normal bundle $\mathcal{O}_{\mathbb{P}^1}(1)$), and posed three questions:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Does $\mathcal{M}(\mathfrak{X}_1) = k(x, t)$ hold over every field $k$.
+\item Does $\mathcal{M}(\mathfrak{X}_2) = k$ hold over every field $k$.
+\item Do there exist explicit wild automorphisms $\varphi_3$ of $\mathrm{Spf}\, A$ (gluing the same reduced line $\mathbb{P}^1_k$ with the same normal bundle $\mathcal{O}_{\mathbb{P}^1}(1)$) for which the resulting formal scheme $\mathfrak{X}_3$ satisfies $\mathcal{M}(\mathfrak{X}_3) = k$.
+\end{enumerate}
+For $\mathfrak{X}_1$, the formal scheme is isomorphic to the formal completion of $\mathbb{P}^2_k$ along a projective line $L \subset \mathbb{P}^2_k$, so the first question aligns with the classical $G_3$ theorem of Hironaka and Matsumura \cite[Section 3]{HM68} (see also \cite{Bad04,Har70,Hir68}) asserting that a line is $G_3$ in $\mathbb{P}^2_k$. Below we establish a direct, self-contained, ten-line dimension-counting proof valid uniformly for all positive normal-bundle degrees $d \ge 1$ and all fields $k$, avoiding sheaf cohomology and scheme completion altogether. For $\mathfrak{X}_2$ and for the third question, while non-algebraizable formal neighborhoods of $\mathbb{P}^1$ go back to Hironaka and Matsumura \cite{HM68} and Hartshorne \cite{Har68} (see B\u{a}descu \cite[Chapter 9]{Bad04}), verifying that a specific explicit transition series such as $\varphi_2$ destroys \emph{every} nonconstant formal-rational function in $\mathrm{Frac}(k[x][[t]])$ --- allowing arbitrary denominator series $g, g' \in k[x][[t]]$ with unbounded $x$-degree growth and working over an arbitrary (possibly imperfect) field $k$ of any characteristic --- requires controlling both the two-chart pole structure and the arithmetic interaction of the quadratic and cubic lacunary exponents $j^2$ and $j^3$ with Frobenius powers.
+
+Our main result answers all three questions affirmatively over every field $k$. To state our full suite of results precisely, call a fraction $f / g$ ($f, g \in B$, $g \neq 0$) \emph{rational} if there exist polynomials $p, q \in k[x][t]$ with $q \neq 0$ such that $f q = p g$ in $B$; call it \emph{$x$-degree-rational} if there exist $P, Q \in B$ with $Q \neq 0$ and uniformly bounded coefficient degrees $\sup_{n \ge 0} \deg_x([t^n] P) < \infty$, $\sup_{n \ge 0} \deg_x([t^n] Q) < \infty$ such that $f Q = P g$ in $B$; and call it \emph{constant} if there exists $c \in k$ such that $f = c g$ in $B$. Define a $k$-algebra endomorphism $\varphi : A \to A$ to be \emph{$(t)$-adically continuous} if for every $N \ge 0$ and all $S_1, S_2 \in A$, the congruence $S_1 \equiv S_2 \pmod{t^N}$ implies $\varphi(S_1) \equiv \varphi(S_2) \pmod{t^N}$.
+
+\begin{proposition}[Existence and uniqueness of overlap substitution automorphisms]
+Let $k$ be any field, let $s \in \mathbb{Z}$, and let $u, w \in A = k[x, x^{-1}][[t]]$ satisfy $[t^0] u = x^{-1}$, $[t^0] w = 0$, and $[t^1] w = x^s$. Then there exists a $k$-algebra automorphism $\varphi : A \xrightarrow{\sim} A$ with $\varphi(x) = u$ and $\varphi(t) = w$ that is $(t)$-adically continuous, and any $(t)$-adically continuous $k$-algebra endomorphism $\psi : A \to A$ satisfying $\psi(x) = u$ and $\psi(t) = w$ coincides with $\varphi$.
+\end{proposition}
+
+\begin{theorem}[Weighted standard thickenings and sharp normal-bundle dichotomy]
+Let $k$ be any field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Ample normal bundle $\mathcal{O}_{\mathbb{P}^1}(d)$, $d \ge 1$.) For every integer $d \ge 1$, there exists an involutive $k$-algebra automorphism $\varphi_{1, d} : A \xrightarrow{\sim} A$ with $\varphi_{1, d}(x) = x^{-1}$ and $\varphi_{1, d}(t) = t x^{-d}$. A series $f \in B$ is globally regular across $\varphi_{1, d}$ if and only if $f \in k$, and for all $f, g \in B$ with $g \neq 0$, the fraction $f / g$ is $\varphi_{1, d}$-compatible if and only if it is rational. Thus $H^0(\mathfrak{X}_{\varphi_{1, d}}, \mathcal{O}) = k$ and $\mathcal{M}(\mathfrak{X}_{\varphi_{1, d}}) = k(x, t)$.
+\item (Trivial normal bundle, $d = 0$.) For the automorphism $\varphi_{1, 0}$ with $\varphi_{1, 0}(x) = x^{-1}$ and $\varphi_{1, 0}(t) = t$, a fraction $f / g$ ($g \neq 0$) is $\varphi_{1, 0}$-compatible if and only if it is $x$-degree-rational, so $\mathcal{M}(\mathfrak{X}_{\varphi_{1, 0}}) = \mathrm{Frac}(k[[t]][x])$, and there exists a globally regular series $f \in B$ such that $f / 1$ is not rational.
+\item (Negative normal bundle $\mathcal{O}_{\mathbb{P}^1}(-m)$, $m \ge 1$.) For every integer $m \ge 1$ and the automorphism $\varphi_{1, -m}$ with $\varphi_{1, -m}(x) = x^{-1}$ and $\varphi_{1, -m}(t) = t x^m$, a series $f = \sum_{n \ge 0} f_n(x) t^n \in B$ is globally regular across $\varphi_{1, -m}$ if and only if $\deg_x(f_n) \le m n$ for all $n \ge 0$, and there exists a globally regular series $f \in B$ such that $f / 1$ is not rational.
+\end{enumerate}
+\end{theorem}
+
+Our tool for controlling arbitrary denominators $g, g' \in B$ in both Theorem 1.2(2) and the wild regime is an integral version of rigid-analytic GAGA on $\mathbb{P}^1_{k((t))}$ in the sense of Tate \cite{Tat71} and Bosch, G\"untzer, and Remmert \cite{BGR84}. Observe that $B = k[x][[t]]$ and $A = k[x, x^{-1}][[t]]$ coincide naturally with the integral formal Tate algebras $k[[t]]\langle x \rangle$ and $k[[t]]\langle x, x^{-1} \rangle$ over the complete discrete valuation ring $k[[t]]$. Call an overlap series $S = \sum_{n \ge 0} S_n(x) t^n \in A$ \emph{one-sided} if $[x^e] S_n = 0$ for all $n \ge 0$ and all $e > 0$ (so that $S$ lies in the opposite formal chart $k[x^{-1}][[t]] = k[[t]]\langle x^{-1} \rangle$), and for each integer $j \ge 0$ define its $j$-th negative-exponent coefficient series by
+
+\[
+\alpha_j(S) = \sum_{n = 0}^{\infty} ([x^{-j}] S_n) \, t^n \in k[[t]].
+\]
+\begin{theorem}[Formal Weierstrass preparation and one-sided formal GAGA descent]
+Let $k$ be any field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Formal Weierstrass preparation in $B$.) For every nonzero $g \in B$, there exist a unit $u \in B^\times$, a nonzero series $P \in B$, and integers $r, d \ge 0$ such that $u g = t^r P$, the constant term $[t^0] P \in k[x]$ is monic of degree $d$, and $\deg_x([t^n] P) \le d$ for all $n \ge 0$.
+\item (One-sided formal GAGA and descent to $k[t]$.) Let $\varphi : A \xrightarrow{\sim} A$ be a $k$-algebra automorphism such that $\varphi(\iota(h))$ is one-sided for every $h \in B$, and let $f, g \in B$ with $g \neq 0$ be $\varphi$-compatible. Then there exist an integer $D \ge 0$ and series $A_0, B_0 \in B$ with $B_0 \neq 0$ and $\deg_x([t^n] A_0), \deg_x([t^n] B_0) \le D$ for all $n \ge 0$ such that
+\[
+\varphi(\iota(f)) \, \iota(B_0) = \varphi(\iota(g)) \, \iota(A_0) \qquad \text{in } A.
+\]
+\end{enumerate}
+\end{theorem}
+
+If moreover there exist polynomial sequences $(p_j)_{j \ge 0}$ and $(q_j)_{j \ge 0}$ in $k[t]$ with $\alpha_j(\varphi(\iota(f))) = p_j$ and $\alpha_j(\varphi(\iota(g))) = q_j$ in $k[[t]]$ for all $j \ge 0$, then there exist polynomials $a_0, \dots, a_D, b_0, \dots, b_D \in k[t]$, not all $b_i$ equal to zero, such that
+
+\[
+\sum_{i = 0}^{D} b_i(t) \, p_{J - i}(t) = \sum_{i = 0}^{D} a_i(t) \, q_{J - i}(t)
+\qquad \text{in } k[t] \text{ for all } J \ge D.
+\]
+The crucial feature of the lacunary transition $\varphi_2$ --- and more generally of the three-parameter family defined for integers $m \ge 1$ and $2 \le a < b$ by
+
+\[
+u_{m, a} = x^{-1} + \sum_{j = m}^{\infty} t^{j^a} x^{-j}, \qquad
+w_{m, b} = t x^{-1} + \sum_{j = \max(m, 2)}^{\infty} t^{j^b} x^{-j}
+\]
+--- is that every monomial of $u_{m, a}$ and $w_{m, b}$ has strictly negative $x$-exponent, so not only is $\varphi_{m, a, b}(\iota(h))$ one-sided for every $h \in B$, but for each fixed $j \ge 0$ only the finitely many monomials $x^r t^n$ with $n + r \le j$ can contribute to $\alpha_j(\varphi_{m, a, b}(\iota(h)))$, making every $\alpha_j(\varphi_{m, a, b}(\iota(h)))$ a \emph{polynomial} in $k[t]$ rather than merely a formal power series in $k[[t]]$. Linear descent from $\mathrm{Frac}(k[[t]])$ to $\mathrm{Frac}(k[t])$ then converts the power-series GAGA relation (which has no upper $t$-degree) into a recurrence with \emph{polynomial} coefficients $a_i, b_i \in k[t]$ of bounded $t$-degree $M_P = \max_i \max(\deg_t a_i, \deg_t b_i)$, unlocking the archimedean growth of $\deg_t \alpha_j$ as $j \to \infty$.
+
+\begin{theorem}[Multi-parameter wild formal thickenings in arbitrary characteristic]
+Let $k$ be any field, and let $m, a, b$ be integers satisfying $m \ge 1$ and $2 \le a < b$. Then there exists a $k$-algebra automorphism $\varphi_{m, a, b} : A \xrightarrow{\sim} A$ with $\varphi_{m, a, b}(x) = u_{m, a}$ and $\varphi_{m, a, b}(t) = w_{m, b}$. It satisfies the $\mathcal{O}_{\mathbb{P}^1}(1)$ gluing conditions $[t^0] \varphi_{m, a, b}(x) = x^{-1}$, $[t^0] \varphi_{m, a, b}(t) = 0$, and $[t^1] \varphi_{m, a, b}(t) = x^{-1}$, and for all $f, g \in B$ with $g \neq 0$, the fraction $f / g$ is $\varphi_{m, a, b}$-compatible if and only if it is constant, so $\mathcal{M}(\mathfrak{X}_{\varphi_{m, a, b}}) = k$.
+\end{theorem}
+
+At $(m, a, b) = (1, 2, 3)$, we have $u_{1, 2} = x^{-1} + \sum_{j \ge 1} t^{j^2} x^{-j}$ and $w_{1, 3} = t x^{-1} + \sum_{j \ge 2} t^{j^3} x^{-j} = \sum_{j \ge 1} t^{j^3} x^{-j}$, so $\varphi_{1, 2, 3} = \varphi_2$ solves the second question over every field $k$. Furthermore, varying the threshold $m \ge 3$ produces countably infinitely many pairwise distinct explicit wild thickenings answering and strengthening the third question. Say that a $k$-algebra automorphism $\psi : B \xrightarrow{\sim} B$ \emph{preserves $(t)$} if $[t^0] \psi(t) = 0$, and say that two transitions $\varphi, \varphi' : A \xrightarrow{\sim} A$ are \emph{intertwined} (respectively, \emph{intertwined modulo $t^N$}) by chart automorphisms $\psi_0, \psi_1 : B \xrightarrow{\sim} B$ if there exist overlap automorphisms $\Psi_0, \Psi_1 : A \xrightarrow{\sim} A$ extending $\psi_0$ and $\psi_1$ along $\iota$ (that is, $\Psi_\nu \circ \iota = \iota \circ \psi_\nu$ for $\nu \in \{0, 1\}$) such that $\Psi_1 \circ \varphi = \varphi' \circ \Psi_0$ on $A$ (respectively, $\Psi_1(\varphi(S)) \equiv \varphi'(\Psi_0(S)) \pmod{t^N}$ for all $S \in A$). Notice that exchanging the roles of the two affine charts $\mathfrak{U}_0$ and $\mathfrak{U}_\infty$ replaces $\varphi$ by $\varphi^{-1}$.
+
+\begin{theorem}[Countably infinitely many pairwise chart-inequivalent wild thickenings]
+Let $k$ be any field, let $\varphi_1 = \varphi_{1, 1}$ be the standard transition $\varphi_1(x) = x^{-1}$, $\varphi_1(t) = t x^{-1}$, and set $\Phi_r = \varphi_{r + 3, 2, 3}$ for each integer $r \ge 0$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every $r \ge 0$, the transition $\Phi_r$ glues $\mathbb{P}^1_k$ with normal bundle $\mathcal{O}_{\mathbb{P}^1}(1)$, satisfies $\mathcal{M}(\mathfrak{X}_{\Phi_r}) = k$, and is intertwined with $\varphi_1$ modulo $t^{(r + 3)^2}$ by the identity chart automorphisms (so the $((r + 3)^2 - 1)$-th infinitesimal neighborhood of $\mathbb{P}^1_k$ in $\mathfrak{X}_{\Phi_r}$ coincides with that of a line in $\mathbb{P}^2_k$).
+\item For every $r \ge 0$ and all $(t)$-preserving $k$-algebra automorphisms $\psi_0, \psi_1 : B \xrightarrow{\sim} B$, neither $\Phi_r$ nor $\Phi_r^{-1}$ is intertwined with $\varphi_1$ modulo $t^{(r + 3)^2 + 1}$ by $(\psi_0, \psi_1)$.
+\item For all distinct integers $r, s \ge 0$ and all $(t)$-preserving $k$-algebra automorphisms $\psi_0, \psi_1 : B \xrightarrow{\sim} B$, neither $\Phi_r$ nor $\Phi_r^{-1}$ is intertwined with $\Phi_s$ by $(\psi_0, \psi_1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Resolution of all three questions of Timofey \cite{Tim26}]
+For every field $k$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item There exists $\varphi_1 : A \xrightarrow{\sim} A$ with $\varphi_1(x) = x^{-1}$ and $\varphi_1(t) = t x^{-1}$, and $\mathcal{M}(\mathfrak{X}_1) = k(x, t)$.
+\item There exists $\varphi_2 : A \xrightarrow{\sim} A$ with $\varphi_2(x) = x^{-1} + \sum_{j \ge 1} t^{j^2} x^{-j}$ and $\varphi_2(t) = \sum_{j \ge 1} t^{j^3} x^{-j}$, and $\mathcal{M}(\mathfrak{X}_2) = k$.
+\item There exists an explicit $k$-algebra automorphism $\varphi_3 : A \xrightarrow{\sim} A$ (indeed, countably infinitely many pairwise chart-inequivalent ones $\varphi_{m, a, b}$ with $m \ge 1$ and $2 \le a < b$) satisfying $[t^0] \varphi_3(x) = x^{-1}$, $[t^0] \varphi_3(t) = 0$, and $[t^1] \varphi_3(t) = x^{-1}$ such that $\mathcal{M}(\mathfrak{X}_3) = k$.
+\end{enumerate}
+\end{corollary}
+
+The rest of the paper is organized as follows. Section 2 constructs the $(t)$-adic substitution endomorphisms of $A$ and proves Proposition 1.1. Section 3 proves Theorem 1.2(1) via weighted homogeneous elimination and Laurent top-degree comparison. Section 4 proves Theorem 1.3 and deduces Theorem 1.2(2)--(3). Section 5 develops the polynomial-coefficient transform $\Psi_{m, a, b} : B \hookrightarrow k[t][[y]]$, the superadditive degree envelope, the single-giant-jump window isolation lemmas, and the Frobenius iteration proving Theorem 1.4. Section 6 constructs explicit projective lifts of first-order deformations of $\mathfrak{X}_1$ and proves Theorem 1.5 and Corollary 1.6.
+
+\section{Overlap Substitution Automorphisms}
+
+Throughout, let $k$ be a field, $B = k[x][[t]]$, and $A = k[x, x^{-1}][[t]]$. An element $u \in A$ is a unit in $A$ if and only if its constant term $[t^0] u$ is a unit in $k[x, x^{-1}]$. In particular, whenever $[t^0] u = x^e$ for some $e \in \mathbb{Z}$, the element $u$ lies in $A^\times$, and the universal property of the Laurent polynomial ring $k[x, x^{-1}]$ gives a unique $k$-algebra homomorphism $\mathrm{ev}_u : k[x, x^{-1}] \to A$ satisfying $\mathrm{ev}_u(x^m) = u^m$ for all $m \in \mathbb{Z}$.
+
+If $w \in A$ satisfies $[t^0] w = 0$, then $[t^n](Z w^m) = 0$ for every $Z \in A$ and all $0 \le n < m$, and the diagonal coefficient satisfies $[t^m](w^m) = ([t^1] w)^m$. Hence, for every $S = \sum_{m \ge 0} S_m t^m \in A$ ($S_m \in k[x, x^{-1}]$), we obtain a well-defined overlap series $\Sigma_{u, w}(S) \in A$ by setting
+
+\[
+[t^n]\,\Sigma_{u, w}(S) = \sum_{m = 0}^{n} [t^n]\bigl(\mathrm{ev}_u(S_m) \, w^m\bigr)
+\qquad (n \ge 0).
+\]
+\begin{lemma}
+For every $u \in A^\times$ and every $w \in A$ with $[t^0] w = 0$, the map $\Sigma_{u, w} : A \to A$ is a $(t)$-adically continuous $k$-algebra homomorphism satisfying $\Sigma_{u, w}(L) = \mathrm{ev}_u(L)$ for all $L \in k[x, x^{-1}]$ (in particular $\Sigma_{u, w}(x) = u$ and $\Sigma_{u, w}(x^{-1}) = u^{-1}$) and $\Sigma_{u, w}(t) = w$. Moreover:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If two $(t)$-adically continuous $k$-algebra endomorphisms $\psi_1, \psi_2 : A \to A$ satisfy $\psi_1(x) = \psi_2(x)$ and $\psi_1(t) = \psi_2(t)$, then $\psi_1 = \psi_2$.
+\item If $u_1 \equiv u_2 \pmod{t^N}$ and $w_1 \equiv w_2 \pmod{t^N}$ with $u_1, u_2 \in A^\times$ and $[t^0] w_1 = [t^0] w_2 = 0$, then $\Sigma_{u_1, w_1}(S) \equiv \Sigma_{u_2, w_2}(S) \pmod{t^N}$ for every $S \in A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Additivity, $k$-linearity, and $\Sigma_{u, w}(1) = 1$ are immediate from the definition. For multiplicativity, fix $n \ge 0$ and $S^{(1)}, S^{(2)} \in A$. Because $[t^r](Z w^m) = 0$ whenever $r < m$, for every $r \le n$ the coefficient $[t^r]\,\Sigma_{u, w}(S^{(\nu)})$ agrees with $[t^r]\sum_{m = 0}^{n} \mathrm{ev}_u(S^{(\nu)}_m) w^m$. Therefore
+\[
+[t^n]\bigl(\Sigma_{u, w}(S^{(1)}) \, \Sigma_{u, w}(S^{(2)})\bigr)
+= \sum_{a = 0}^{n} \sum_{b = 0}^{n}
+[t^n]\bigl(\mathrm{ev}_u(S^{(1)}_a) \, \mathrm{ev}_u(S^{(2)}_b) \, w^{a + b}\bigr).
+\]
+Every pair $(a, b)$ with $a + b > n$ contributes $0$ since $[t^0] w = 0$, while grouping the remaining pairs by $m = a + b \le n$ and using multiplicativity of $\mathrm{ev}_u$ yields $\sum_{m = 0}^{n} [t^n](\mathrm{ev}_u([t^m](S^{(1)} S^{(2)})) w^m) = [t^n]\,\Sigma_{u, w}(S^{(1)} S^{(2)})$. The generator formulas and $(t)$-adic continuity follow because $[t^n]\,\Sigma_{u, w}(S)$ depends only on $S_0, \dots, S_n$.
+
+For (1), from $x \cdot x^{-1} = 1$ and $\psi_1(x) = \psi_2(x)$ we obtain $\psi_1(x^{-1}) = \psi_2(x^{-1})$, so $\psi_1$ and $\psi_2$ agree on every Laurent polynomial $L \in k[x, x^{-1}]$ and hence on every finite truncation $S_{< n + 1} = \sum_{m = 0}^{n} S_m t^m$; by $(t)$-adic continuity applied at level $N = n + 1$, $[t^n]\,\psi_1(S) = [t^n]\,\psi_1(S_{< n + 1}) = [t^n]\,\psi_2(S_{< n + 1}) = [t^n]\,\psi_2(S)$ for every $n \ge 0$. For (2), $u_1 \equiv u_2 \pmod{t^N}$ implies $u_1^{-1} = u_1^{-1} u_2 u_2^{-1} \equiv u_1^{-1} u_1 u_2^{-1} = u_2^{-1} \pmod{t^N}$, hence $u_1^e \equiv u_2^e \pmod{t^N}$ for all $e \in \mathbb{Z}$, $\mathrm{ev}_{u_1}(L) \equiv \mathrm{ev}_{u_2}(L) \pmod{t^N}$ for all $L \in k[x, x^{-1}]$, and $w_1^m \equiv w_2^m \pmod{t^N}$ for all $m \ge 0$.
+
+\end{proof}
+
+\begin{proof}[Proof of Proposition 1.1]
+We first show that for any triple $(u, w, s)$ satisfying $[t^0] u = x^{-1}$, $[t^0] w = 0$, and $[t^1] w = x^s$, there exists a pair $(u', w') \in A^2$ satisfying the same three conditions $[t^0] u' = x^{-1}$, $[t^0] w' = 0$, $[t^1] w' = x^s$ such that $\Sigma_{u', w'} \circ \Sigma_{u, w} = \mathrm{id}_A$.
+Construct inductively a sequence of approximations $(U_n, W_n) \in A^2$ ($n \ge 0$) with $[t^0] U_n = x^{-1}$, $[t^0] W_n = 0$, and $[t^1] W_n = x^s$ satisfying the congruences
+
+\[
+\Sigma_{U_n, W_n}(u) \equiv x \pmod{t^{n + 1}}, \qquad
+\Sigma_{U_n, W_n}(w) \equiv t \pmod{t^{n + 2}}.
+\]
+For $n = 0$, set $U_0 = x^{-1}$ and $W_0 = x^s t$; then $[t^0]\,\Sigma_{U_0, W_0}(u) = (x^{-1})^{-1} = x$, $[t^0]\,\Sigma_{U_0, W_0}(w) = 0$, and $[t^1]\,\Sigma_{U_0, W_0}(w) = (x^{-1})^s \cdot x^s = 1$, as required. Given $(U_n, W_n)$, put $E_n = [t^{n + 1}]\,\Sigma_{U_n, W_n}(u) \in k[x, x^{-1}]$, define $a_n = x^{-2} E_n$, and set $U_{n + 1} = U_n + a_n t^{n + 1}$. Comparing $U_{n + 1}^{-1} U_{n + 1} = 1$ with $U_n^{-1} U_n = 1$ at $t^{n + 1}$ (using $U_{n + 1} \equiv U_n \pmod{t^{n + 1}}$ and $[t^0] U_{n + 1}^{-1} = x$) gives
+
+\[
+\bigl([t^{n + 1}] U_{n + 1}^{-1} - [t^{n + 1}] U_n^{-1}\bigr) x^{-1} + x a_n = 0,
+\qquad \text{hence} \qquad
+[t^{n + 1}] U_{n + 1}^{-1} = [t^{n + 1}] U_n^{-1} - x^2 a_n.
+\]
+In $[t^{n + 1}]\,\Sigma_{U_{n + 1}, W_n}(u) = \sum_{m = 0}^{n + 1} [t^{n + 1}](\mathrm{ev}_{U_{n + 1}}(u_m) W_n^m)$, the terms with $m \ge 1$ are unchanged from $(U_n, W_n)$ because $[t^0](W_n^m) = 0$ and $\mathrm{ev}_{U_{n + 1}}(u_m) \equiv \mathrm{ev}_{U_n}(u_m) \pmod{t^{n + 1}}$, whereas the $m = 0$ term $u_0 = x^{-1}$ shifts by $-x^2 a_n = -E_n$ in every characteristic. Thus $\Sigma_{U_{n + 1}, W_n}(u) \equiv x \pmod{t^{n + 2}}$, while $\Sigma_{U_{n + 1}, W_n}(w) \equiv \Sigma_{U_n, W_n}(w) \equiv t \pmod{t^{n + 2}}$ because $w_0 = 0$.
+
+Next put $F_n = [t^{n + 2}]\,\Sigma_{U_{n + 1}, W_n}(w) \in k[x, x^{-1}]$, define $b_n = -x^s F_n$, and set $W_{n + 1} = W_n + b_n t^{n + 2}$. Since $n + 2 \ge 2$, we have $[t^0] W_{n + 1} = 0$, $[t^1] W_{n + 1} = x^s$, and $W_{n + 1} \equiv W_n \pmod{t^{n + 2}}$, so $\Sigma_{U_{n + 1}, W_{n + 1}}(u) \equiv x \pmod{t^{n + 2}}$ and $\Sigma_{U_{n + 1}, W_{n + 1}}(w) \equiv t \pmod{t^{n + 2}}$. Moreover, since $[t^0] W_{n + 1} = [t^0] W_n = 0$, we have $W_{n + 1}^m \equiv W_n^m \pmod{t^{n + 3}}$ for every $m \ge 2$, while for $m = 1$ (where $w_1 = x^s$ and $[t^0]\,\mathrm{ev}_{U_{n + 1}}(x^s) = x^{-s}$) the coefficient at $t^{n + 2}$ shifts by $x^{-s} b_n = -F_n$. Hence $[t^{n + 2}]\,\Sigma_{U_{n + 1}, W_{n + 1}}(w) = F_n - F_n = 0$, completing the induction.
+
+Since $U_{n + 1} \equiv U_n \pmod{t^{n + 1}}$ and also $W_{n + 1} \equiv W_n \pmod{t^{n + 2}}$, the diagonal limits $u' = \sum_{n \ge 0} ([t^n] U_n) t^n$ and $w' = \sum_{n \ge 0} ([t^n] W_n) t^n$ satisfy $u' \equiv U_n \pmod{t^{n + 1}}$ and $w' \equiv W_n \pmod{t^{n + 1}}$ for every $n \ge 0$, with $[t^0] u' = x^{-1}$, $[t^0] w' = 0$, and $[t^1] w' = x^s$. By Lemma 2.1(2), $\Sigma_{u', w'}(u) = x$ and $\Sigma_{u', w'}(w) = t$. Since the composite $\Sigma_{u', w'} \circ \Sigma_{u, w}$ is $(t)$-adically continuous and fixes both $x$ and $t$, Lemma 2.1(1) yields $\Sigma_{u', w'} \circ \Sigma_{u, w} = \mathrm{id}_A$. Applying the exact same construction to $(u', w', s)$ gives $(u'', w'')$ with $\Sigma_{u'', w''} \circ \Sigma_{u', w'} = \mathrm{id}_A$. Then $\Sigma_{u, w} = (\Sigma_{u'', w''} \circ \Sigma_{u', w'}) \circ \Sigma_{u, w} = \Sigma_{u'', w''} \circ (\Sigma_{u', w'} \circ \Sigma_{u, w}) = \Sigma_{u'', w''}$, so $\Sigma_{u', w'}$ is a two-sided inverse to $\Sigma_{u, w}$, making $\Sigma_{u, w}$ a $k$-algebra automorphism of $A$. Uniqueness is Lemma 2.1(1).
+
+\end{proof}
+
+For the monomial transitions $u = x^{-1}$, $w = t x^s$ ($s \in \mathbb{Z}$), the automorphism $\sigma_s = \Sigma_{x^{-1}, t x^s}$ has the explicit coefficient formula
+
+\[
+[t^n]\,\sigma_s(S) = S_n(x^{-1}) \, x^{n s} \qquad (n \ge 0)
+\]
+and is an involution: $\sigma_s(\sigma_s(x)) = \sigma_s(x^{-1}) = x$ and $\sigma_s(\sigma_s(t)) = \sigma_s(t x^s) = (t x^s) x^{-s} = t$, so $\sigma_s \circ \sigma_s = \mathrm{id}_A$ by Lemma 2.1(1).
+
+\section{Weighted Standard Thickenings and Proof of Theorem 1.2(1)}
+
+For a nonzero Laurent polynomial $L = \sum_{e \in \mathbb{Z}} c_e x^e \in k[x, x^{-1}]$, let $\mu(L) = \max\{e \in \mathbb{Z} : c_e \neq 0\}$ denote its top Laurent exponent. Since $k$ is an integral domain, $\mu(L_1 L_2) = \mu(L_1) + \mu(L_2)$ for all nonzero $L_1, L_2 \in k[x, x^{-1}]$. For a nonzero polynomial $p \in k[x]$, we have $\mu(p(x)) = \deg_x(p) \ge 0$ and $\mu(p(x^{-1})) = -\nu_0(p) \le 0$, where $\nu_0(p) = \min\{j \ge 0 : [x^j] p \neq 0\} \le \deg_x(p)$ is the vanishing order of $p$ at $x = 0$. Similarly, for a nonzero power series $S \in A$ (or $B$), let $\mathrm{ord}_t(S) = \min\{n \ge 0 : [t^n] S \neq 0\}$; because $A$ and $B$ are domains over domains, $\mathrm{ord}_t(S_1 S_2) = \mathrm{ord}_t(S_1) + \mathrm{ord}_t(S_2)$ and the leading $t$-coefficient is multiplicative.
+
+Fix an integer $d \ge 1$ and set $\varphi_{1, d} = \sigma_{-d}$, so that $[t^n]\,\varphi_{1, d}(S) = S_n(x^{-1}) x^{-d n}$. Give $x$ weight $1$ and $t$ weight $d$. For each integer $M \ge 0$, let
+
+\[
+I_d(M) = \{(n, j) \in \mathbb{Z}_{\ge 0}^2 : d n + j \le M\}, \qquad
+V_d(M) = \Bigl\{p = \sum_{(n, j) \in I_d(M)} c_{n, j} x^j t^n \in k[x][t] : c_{n, j} \in k\Bigr\}.
+\]
+For any $p \in V_d(D)$, define its reverse weighted polynomial
+
+\[
+p^{\mathrm{rev}, D}(x, t)
+= \sum_{(n, j) \in I_d(D)} c_{n, j} \, x^{D - d n - j} t^n \in V_d(D).
+\]
+Since $D - d n - j \ge 0$ on $I_d(D)$, the series $p^{\mathrm{rev}, D}$ belongs to $k[x][t]$ and satisfies the overlap identity
+
+\[
+x^D \, \varphi_{1, d}(\iota(p)) = \iota\bigl(p^{\mathrm{rev}, D}\bigr) \qquad \text{in } A.
+\]
+\begin{lemma}
+For all integers $d \ge 1$ and $C_0 \ge 0$, setting $D = 4 C_0 + 4 d$ and $S = D + C_0$ gives $|I_d(S)| < 2 \, |I_d(D)|$.
+\end{lemma}
+
+\begin{proof}
+For any integer $M \ge 0$, write $M = d Q + R$ with $Q = \lfloor M / d \rfloor$ and $0 \le R < d$. Summing over $0 \le n \le Q$ gives
+\[
+2 \, |I_d(M)|
+= 2 \sum_{n = 0}^{Q} (M + 1 - d n)
+= 2 \sum_{n = 0}^{Q} \bigl(R + 1 + d (Q - n)\bigr)
+= (Q + 1)(d Q + 2 R + 2).
+\]
+Multiplying by $d$ yields $2 d \, |I_d(M)| = (d Q + d)(d Q + 2 R + 2)$. Comparing with $(M + 1)^2 = (d Q + R + 1)^2$ and $(M + d + 1)^2 = (d Q + R + d + 1)^2$ gives
+
+\[
+(M + 1)^2 \le 2 d \, |I_d(M)| \le (M + d + 1)^2
+\]
+since $(d Q + d)(d Q + 2 R + 2) - (d Q + R + 1)^2 = d^2 Q + (2 d - 1 - R)(R + 1) > 0$ (as $0 \le R \le d - 1 < 2 d - 1$) and $(d Q + R + d + 1)^2 - (d Q + d)(d Q + 2 R + 2) = d^2 (Q + 1) + (R + 1)^2 > 0$. For $D = 4 C_0 + 4 d$ and $S = 5 C_0 + 4 d$, we have
+
+\[
+2 (D + 1)^2 - (S + d + 1)^2
+= 2 (4 C_0 + 4 d + 1)^2 - (5 C_0 + 5 d + 1)^2
+= 7 (C_0 + d)^2 + 6 (C_0 + d) + 1 > 0,
+\]
+whence $2 d \, |I_d(S)| \le (S + d + 1)^2 < 2 (D + 1)^2 \le 4 d \, |I_d(D)|$ and therefore $|I_d(S)| < 2 \, |I_d(D)|$.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.2(1)]
+We have already seen that $\varphi_{1, d} = \sigma_{-d}$ is an involutive $k$-algebra automorphism of $A$ with $\varphi_{1, d}(x) = x^{-1}$ and $\varphi_{1, d}(t) = t x^{-d}$.
+For global regularity, every constant $c \in k$ obviously satisfies $\varphi_{1, d}(c) = c$. Conversely, if $f = \sum_{n \ge 0} f_n(x) t^n \in B$ satisfies $\varphi_{1, d}(\iota(f)) = \iota(f')$ with $f' \in B$, then for every $(n, j) \neq (0, 0)$ we have $-j - d n < 0$ (as $d \ge 1$), so reading the coefficient of $x^{-j - d n} t^n$ yields $[x^j] f_n = [x^{-j - d n}] f'_n = 0$; thus $f = [x^0] f_0 \in k$.
+
+For $\varphi_{1, d}$-compatibility, suppose first that $f / g$ is rational, so $f q = p g$ in $B$ with $p, q \in k[x][t]$ and $q \neq 0$. Choose $D \ge 0$ large enough that $p, q \in V_d(D)$, and set $f' = p^{\mathrm{rev}, D} \in B$ and $g' = q^{\mathrm{rev}, D} \in B$. Since $\iota(g') = x^D \varphi_{1, d}(\iota(q))$ and $x^D \in A^\times$, while $\varphi_{1, d}$ and $\iota$ are injective, $q \neq 0$ implies $g' \neq 0$. Applying $\varphi_{1, d} \circ \iota$ to $f q = p g$ and multiplying by $x^D$ gives
+
+\[
+\varphi_{1, d}(\iota(f)) \, \iota(g')
+= x^D \, \varphi_{1, d}(\iota(f q))
+= x^D \, \varphi_{1, d}(\iota(p g))
+= \iota(f') \, \varphi_{1, d}(\iota(g)),
+\]
+so $f / g$ is $\varphi_{1, d}$-compatible.
+
+Conversely, suppose $\varphi_{1, d}(\iota(f)) \iota(g') = \iota(f') \varphi_{1, d}(\iota(g))$ for some $f', g' \in B$ with $g \neq 0$ and $g' \neq 0$. Set $b = \mathrm{ord}_t(g)$, $b' = \mathrm{ord}_t(g')$, $\delta = \deg_x([t^b] g)$, $\delta' = \deg_x([t^{b'}] g')$, and $C_0 = d b + \delta + \delta'$. With $D = 4 C_0 + 4 d$ and $S = D + C_0$, consider the $k$-linear map
+
+\[
+\mathcal{E} : V_d(D) \times V_d(D) \to k^{I_d(S)}, \qquad
+(p, q) \mapsto \bigl([x^j][t^n](f q - p g)\bigr)_{(n, j) \in I_d(S)}.
+\]
+By Lemma 3.1, $\dim_k(k^{I_d(S)}) = |I_d(S)| < 2 \, |I_d(D)| = \dim_k(V_d(D) \times V_d(D))$, so there exists a nonzero pair $(p, q) \in V_d(D) \times V_d(D)$ with $\mathcal{E}(p, q) = 0$. Put $H = f q - p g \in B$. We claim that $H = 0$. Suppose to the contrary that $H \neq 0$, and let $N = \mathrm{ord}_t(H)$ and $v = \nu_0([t^N] H)$. Since $[x^v][t^N] H \neq 0$ and $\mathcal{E}(p, q) = 0$, we have $(N, v) \notin I_d(S)$, that is,
+
+\[
+d N + v > S = D + d b + \delta + \delta'.
+\]
+Setting $p' = p^{\mathrm{rev}, D}$, $q' = q^{\mathrm{rev}, D}$, and $H' = f' q' - p' g' \in B$, we compute in $A$:
+
+\[
+\begin{aligned}
+\iota(g') \cdot x^D \varphi_{1, d}(\iota(H))
+&= \bigl(\varphi_{1, d}(\iota(f)) \iota(g')\bigr) x^D \varphi_{1, d}(\iota(q))
+- \iota(g') x^D \varphi_{1, d}(\iota(p)) \varphi_{1, d}(\iota(g)) \\
+&= \iota(f') \varphi_{1, d}(\iota(g)) \iota(q')
+- \iota(g') \iota(p') \varphi_{1, d}(\iota(g))
+= \varphi_{1, d}(\iota(g)) \, \iota(H').
+\end{aligned}
+\]
+The left-hand side is nonzero (hence $H' \neq 0$, with $N' = \mathrm{ord}_t(H')$) and has $t$-adic order $b' + N = b + N'$, with leading $t$-coefficient identity
+
+\[
+([t^{b'}] g')(x) \cdot x^{D - d N} ([t^N] H)(x^{-1})
+= x^{-d b} ([t^b] g)(x^{-1}) \cdot ([t^{N'}] H')(x) \neq 0.
+\]
+Taking the top Laurent exponent $\mu$ on both sides yields
+
+\[
+\delta' + D - d N - v
+= -d b - \nu_0([t^b] g) + \deg_x([t^{N'}] H')
+\ge -d b - \delta,
+\]
+since $\nu_0([t^b] g) \le \delta$ and $\deg_x([t^{N'}] H') \ge 0$. Rearranging gives $d N + v \le D + d b + \delta + \delta' = S$, a contradiction. Thus $H = 0$, so $f q = p g$ in $B$. Finally, $q \neq 0$, for if $q = 0$ then $p g = 0$ and $g \neq 0$ force $p = 0$ in the domain $B$, contradicting $(p, q) \neq (0, 0)$. Hence $f / g$ is rational.
+
+\end{proof}
+
+\section{Formal Weierstrass Preparation, One-Sided Formal GAGA, and the $d \le 0$ Regime}
+
+We now establish Theorem 1.3 and deduce Theorem 1.2(2)--(3).
+
+\begin{proof}[Proof of Theorem 1.3(1)]
+Let $g \in B \setminus \{0\}$ and put $r = \mathrm{ord}_t(g) \ge 0$, so $g = t^r g_1$ with $g_1 \in B$ and $g_0 = [t^0] g_1 = [t^r] g \in k[x] \setminus \{0\}$. Set $d = \deg_x(g_0) \ge 0$ and $c = [x^d] g_0 \in k^\times$, so that $\widetilde{g}_0 = c^{-1} g_0$ is monic of degree $d$. Using Euclidean division by the monic polynomial $\widetilde{g}_0$ in $k[x]$, define polynomial pairs $(u_m, R_m) \in k[x] \times k[x]$ recursively for $m \ge 0$ by setting
+\[
+T_m = \delta_{m, 0} x^d - \sum_{j = 0}^{m - 1} u_j \, ([t^{m - j}] g_1) \in k[x]
+\]
+and taking $T_m = \widetilde{q}_m \widetilde{g}_0 + R_m$ with $\deg_x(R_m) < d$ (interpreting $\deg_x(0) = -\infty$), then setting $u_m = c^{-1} \widetilde{q}_m$, so $u_m g_0 + R_m = T_m$. Forming $u = \sum_{m \ge 0} u_m t^m \in B$ and $R = \sum_{m \ge 0} R_m t^m \in B$, we have $x^d = u g_1 + R$ coefficientwise in $t$. At $m = 0$, the equation $x^d = \widetilde{q}_0 \widetilde{g}_0 + R_0$ with $\widetilde{g}_0$ monic of degree $d$ and $\deg_x(R_0) < d$ forces $\widetilde{q}_0 = 1$, so $[t^0] u = c^{-1} \in k^\times \subset k[x]^\times$ and therefore $u \in B^\times$. Setting $P = x^d - R \in B$, we obtain $u g_1 = P$, hence $u g = t^r u g_1 = t^r P$; moreover $[t^0] P = x^d - R_0$ is monic of degree $d$ (in particular $P \neq 0$), and for every $n \ge 1$ we have $[t^n] P = -R_n$ of degree strictly less than $d$.
+
+\end{proof}
+
+Let $\iota_- : B \hookrightarrow A$ denote the opposite chart embedding sending $\sum_{n \ge 0} G_n(x) t^n$ to $\sum_{n \ge 0} G_n(x^{-1}) t^n$. An element $S \in A$ is one-sided if and only if $S = \iota_-(G)$ for a (unique) $G \in B$, and the set of one-sided elements is a subring of $A$. If $Q \in B$ satisfies $\deg_x([t^n] Q) \le d$ for all $n \ge 0$, then reversing coefficients in $x$ defines
+
+\[
+Q^{\mathrm{rev}_x, d} = \sum_{n = 0}^{\infty}
+\Bigl(\sum_{j = 0}^{d} ([x^j][t^n] Q) \, x^{d - j}\Bigr) t^n \in B,
+\]
+which satisfies $\deg_x([t^n] Q^{\mathrm{rev}_x, d}) \le d$ for all $n \ge 0$ and $\iota(Q^{\mathrm{rev}_x, d}) = x^d \, \iota_-(Q)$ in $A$.
+
+\begin{proof}[Proof of Theorem 1.3(2)]
+Suppose $\varphi(\iota(f)) \iota(g') = \iota(f') \varphi(\iota(g))$ in $A$ with $g \neq 0$ and $g' \neq 0$, where $\varphi$ maps $\iota(B)$ into the one-sided subring $\iota_-(B)$. Write $\varphi(\iota(g)) = \iota_-(G)$ with $G \in B$; since $\varphi$ and $\iota$ are injective and $g \neq 0$, we have $G \neq 0$. Applying Theorem 1.3(1) to $g'$ and to $G$ yields units $u', u \in B^\times$, nonzero series $P', Q \in B$, and integers $r', d', r, d \ge 0$ such that
+\[
+u' g' = t^{r'} P', \qquad u G = t^r Q, \qquad
+\deg_x([t^n] P') \le d', \qquad \deg_x([t^n] Q) \le d \quad (n \ge 0).
+\]
+Set $D = d' + d$, $\widetilde{Q} = Q^{\mathrm{rev}_x, d} \in B \setminus \{0\}$, and define
+
+\[
+B_0 = t^{r + r'} P' \widetilde{Q} \in B \setminus \{0\}, \qquad
+A_0 = t^r \widetilde{Q} u' f' \in B,
+\]
+together with the overlap element
+
+\[
+T_2 = t^{r'} \iota(P') x^d \, \iota_-(u) \, \varphi(\iota(f)) \in A.
+\]
+Multiplying by the nonzero element $\iota(g') \varphi(\iota(g))$ in the integral domain $A$ and substituting $\iota(\widetilde{Q}) = x^d \iota_-(Q)$, $t^r \iota_-(Q) = \iota_-(u) \varphi(\iota(g))$, $\iota(u' g') = t^{r'} \iota(P')$, and $\iota(f') \varphi(\iota(g)) = \varphi(\iota(f)) \iota(g')$, we compute
+
+\[
+\begin{aligned}
+\iota(A_0) \, \iota(g') \varphi(\iota(g))
+&= x^d \bigl(t^r \iota_-(Q)\bigr) \bigl(\iota(u') \iota(g')\bigr)
+\bigl(\iota(f') \varphi(\iota(g))\bigr) \\
+&= x^d \bigl(\iota_-(u) \varphi(\iota(g))\bigr) \bigl(t^{r'} \iota(P')\bigr)
+\bigl(\varphi(\iota(f)) \iota(g')\bigr)
+= T_2 \, \iota(g') \varphi(\iota(g)),
+\end{aligned}
+\]
+so $\iota(A_0) = T_2$. Now $\iota_-(u) \varphi(\iota(f))$ is one-sided (only exponents $e \le 0$), while $\iota(P') x^d$ has only exponents $e \le d' + d = D$; therefore every $t$-coefficient of $T_2 = \iota(A_0)$ vanishes at all $x$-exponents $e > D$, which means $\deg_x([t^n] A_0) \le D$ for all $n \ge 0$. Clearly $\deg_x([t^n] B_0) \le d' + d = D$ for all $n \ge 0$ as well, and
+
+\begin{align*}
+\varphi(\iota(f)) \, \iota(B_0)
+&= t^{r'} \iota(P') x^d \bigl(t^r \iota_-(Q)\bigr) \varphi(\iota(f))
+ = t^{r'} \iota(P') x^d \iota_-(u) \varphi(\iota(g)) \varphi(\iota(f)) \\
+&= \varphi(\iota(g)) \, T_2
+ = \varphi(\iota(g)) \, \iota(A_0),
+\end{align*}
+proving the first assertion.
+
+For the second assertion, define formal power series $\widetilde{a}_i, \widetilde{b}_i \in k[[t]]$ for $0 \le i \le D$ by
+
+\[
+\widetilde{a}_i = \sum_{n = 0}^{\infty} ([x^{D - i}][t^n] A_0) \, t^n, \qquad
+\widetilde{b}_i = \sum_{n = 0}^{\infty} ([x^{D - i}][t^n] B_0) \, t^n.
+\]
+Since $B_0 \neq 0$ and $\deg_x([t^n] B_0) \le D$ for all $n$, there is some $i_0 \in \{0, \dots, D\}$ with $\widetilde{b}_{i_0} \neq 0$. For every integer $J \ge 0$, extracting the coefficient of $x^{D - J} t^n$ (using that $\varphi(\iota(f))$ and $\varphi(\iota(g))$ are one-sided, so any term with $i > J$ has $D - J - (D - i) = i - J > 0$ and vanishes) turns $\varphi(\iota(f)) \iota(B_0) = \varphi(\iota(g)) \iota(A_0)$ into the identity in $k[[t]]$:
+
+\[
+\sum_{i = 0}^{\min(D, J)} \widetilde{b}_i \, p_{J - i}
+= \sum_{i = 0}^{\min(D, J)} \widetilde{a}_i \, q_{J - i}
+\qquad (J \ge 0).
+\]
+Let $F = \mathrm{Frac}(k[t]) = k(t)$ and $K = \mathrm{Frac}(k[[t]]) = k((t))$, viewed as a vector space over $F$ via the canonical embedding $k[t] \hookrightarrow k[[t]]$. Choose an $F$-basis $(e_\lambda)_{\lambda \in \Lambda}$ of $K$. Because $\widetilde{b}_{i_0} \neq 0$ in $K$, some coordinate functional $\ell : K \to F$ along this basis satisfies $\ell(\widetilde{b}_{i_0}) \neq 0$. Since every $p_{J - i}$ and $q_{J - i}$ lies in $k[t] \subset F$, applying the $F$-linear map $\ell$ gives
+
+\[
+\sum_{i = 0}^{\min(D, J)} \ell(\widetilde{b}_i) \, p_{J - i}
+= \sum_{i = 0}^{\min(D, J)} \ell(\widetilde{a}_i) \, q_{J - i}
+\qquad \text{in } F \text{ for all } J \ge 0.
+\]
+Multiplying by a nonzero common denominator $M \in k[t] \setminus \{0\}$ of the finitely many elements $\ell(\widetilde{a}_0), \dots, \ell(\widetilde{a}_D), \ell(\widetilde{b}_0), \dots, \ell(\widetilde{b}_D) \in F$ produces polynomials $a_i = M \ell(\widetilde{a}_i) \in k[t]$ and $b_i = M \ell(\widetilde{b}_i) \in k[t]$ ($0 \le i \le D$) with $b_{i_0} \neq 0$ satisfying
+
+\[
+\sum_{i = 0}^{\min(D, J)} b_i(t) \, p_{J - i}(t)
+= \sum_{i = 0}^{\min(D, J)} a_i(t) \, q_{J - i}(t)
+\qquad \text{in } k[t] \text{ for all } J \ge 0.
+\]
+In particular, for $J \ge D$ we have $\min(D, J) = D$, giving the stated recurrence, and writing $A_P(y) = \sum_{i = 0}^{D} a_i(t) y^i$ and $B_P(y) = \sum_{i = 0}^{D} b_i(t) y^i$ gives the identity $B_P(y) \sum_{j \ge 0} p_j(t) y^j = A_P(y) \sum_{j \ge 0} q_j(t) y^j$ in $k[t][[y]]$.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.2(2)--(3)]
+First consider the lacunary series $\theta(t) = \sum_{j = 1}^{\infty} t^{j^2} \in k[[t]] \subset B$. We verify that $\theta / 1$ is not rational over any field $k$. Suppose $\theta \cdot q = p$ in $B$ with $p, q \in k[x][t]$ and $q \neq 0$. Let $j_0 \ge 0$ be the smallest $x$-exponent such that $q_0(t) = \sum_n ([x^{j_0}] q_n) t^n \in k[t]$ is nonzero, and put $p_0(t) = \sum_n ([x^{j_0}] p_n) t^n \in k[t]$; since $\theta$ has coefficients in $k$, reading $[x^{j_0}]$ gives $\theta(t) q_0(t) = p_0(t)$ in $k[[t]]$. Let $r = \mathrm{ord}_t(q_0)$, $D_q = \deg_t(q_0) \ge r$, $D_p = \deg_t(p_0)$, and set $J = D_q + D_p + 3$ and $N = J^2 + r$. Then $N > D_p$, so $[t^N] p_0 = 0$. On the other hand, in $[t^N](\theta q_0) = \sum_{j \ge 1, \, j^2 \le N} [t^{N - j^2}] q_0$, any $j \le J - 1$ satisfies $N - j^2 \ge J^2 - (J - 1)^2 + r = 2 J - 1 + r > D_q$ and any $j \ge J + 1$ satisfies $j^2 \ge J^2 + 2 J + 1 > J^2 + r = N$, so the sole surviving term is $j = J$, giving $[t^N](\theta q_0) = [t^r] q_0 \neq 0$, a contradiction.
+For (2), take $\varphi_{1, 0} = \sigma_0$, which sends $x \mapsto x^{-1}$, $t \mapsto t$, and acts by $[t^n]\,\varphi_{1, 0}(\iota(h)) = h_n(x^{-1}) = [t^n]\,\iota_-(h)$, so $\varphi_{1, 0}(\iota(h))$ is one-sided for every $h \in B$. If $f / g$ is $\varphi_{1, 0}$-compatible ($g \neq 0$), Theorem 1.3(2) supplies $D \ge 0$ and $A_0, B_0 \in B$ ($B_0 \neq 0$) of $x$-degree at most $D$ with $\varphi_{1, 0}(\iota(f)) \iota(B_0) = \varphi_{1, 0}(\iota(g)) \iota(A_0)$; applying the involution $\varphi_{1, 0}$ and multiplying by $x^D$ yields $f Q = P g$ in $B$ for $P = A_0^{\mathrm{rev}_x, D}$ and $Q = B_0^{\mathrm{rev}_x, D} \neq 0$, both of $x$-degree at most $D$. Conversely, if $f Q = P g$ with $Q \neq 0$ and $\deg_x([t^n] P), \deg_x([t^n] Q) \le D$, then $f' = P^{\mathrm{rev}_x, D}$ and $g' = Q^{\mathrm{rev}_x, D} \neq 0$ witness $\varphi_{1, 0}$-compatibility. Moreover $\varphi_{1, 0}(\iota(\theta)) = \iota(\theta)$, so $\theta$ is globally regular and non-rational.
+
+For (3), let $m \ge 1$ and take $\varphi_{1, -m} = \sigma_m$, so $[t^n]\,\varphi_{1, -m}(\iota(f)) = f_n(x^{-1}) x^{m n}$. This lies in $k[x]$ for every $n \ge 0$ if and only if $\deg_x(f_n) \le m n$ for every $n \ge 0$ (with partner $f'_n(x) = x^{m n} f_n(x^{-1})$). Since every $t$-coefficient of $\theta$ has $x$-degree $0 \le m n$, $\theta$ is globally regular across $\varphi_{1, -m}$ and non-rational.
+
+\end{proof}
+
+\section{Multi-Parameter Wild Formal Thickenings}
+
+Fix integers $m \ge 1$ and $2 \le a < b$ (so in particular $b \ge 3$), and recall
+
+\[
+u_{m, a} = x^{-1} + \sum_{j = m}^{\infty} t^{j^a} x^{-j}, \qquad
+w_{m, b} = t x^{-1} + \sum_{j = \max(m, 2)}^{\infty} t^{j^b} x^{-j}.
+\]
+Since $j \mapsto j^a$ and $j \mapsto j^b$ are strictly increasing on $\mathbb{Z}_{\ge 1}$ and $j^a \ge 1$ for all $j \ge m \ge 1$, while $j^b \ge 2^b \ge 8 > 1$ for all $j \ge \max(m, 2)$, we have $[t^0] u_{m, a} = x^{-1}$, $[t^0] w_{m, b} = 0$, and $[t^1] w_{m, b} = x^{-1}$. By Proposition 1.1, there is a unique $(t)$-adically continuous $k$-algebra automorphism $\varphi_{m, a, b} : A \xrightarrow{\sim} A$ with $\varphi_{m, a, b}(x) = u_{m, a}$ and $\varphi_{m, a, b}(t) = w_{m, b}$, and it satisfies the $\mathcal{O}_{\mathbb{P}^1}(1)$ gluing conditions.
+
+\subsection{The Polynomial-Coefficient Transform $\Psi_{m, a, b}$}
+
+Introduce an auxiliary formal variable $y$ (playing the role of $x^{-1}$) and define two polynomial sequences $(U_r(t))_{r \ge 0}$ and $(W_s(t))_{s \ge 0}$ in $k[t]$ by $U_0 = W_0 = 0$,
+
+\[
+U_1(t) = \begin{cases} 1 + t, & \text{if } m = 1, \\ 1, & \text{if } m \ge 2, \end{cases}
+\qquad
+U_r(t) = \begin{cases} t^{r^a}, & \text{if } r \ge \max(m, 2), \\ 0, & \text{if } 2 \le r < m,
+\end{cases}
+\]
+and
+
+\[
+W_1(t) = t, \qquad
+W_s(t) = \begin{cases} t^{s^b}, & \text{if } s \ge \max(m, 2), \\ 0, & \text{if } 2 \le s < m.
+\end{cases}
+\]
+Note that $\deg_t U_r \le r^a$ for all $r \ge 0$, $\deg_t W_s \le s^b$ for all $s \ge 0$, $U_r(t) = t^{r^a}$ for all $r \ge \max(m, 2)$, and $W_s(t) = t^{s^b}$ for all $s \ge \max(m, 2)$. Form the series $\mathcal{U} = \sum_{r \ge 1} U_r(t) y^r$ and $\mathcal{W} = \sum_{s \ge 1} W_s(t) y^s$ in $k[t][[y]]$. Because $[y^0] \mathcal{U} = [y^0] \mathcal{W} = 0$, we have $[y^j](\mathcal{U}^r \mathcal{W}^n) = 0$ whenever $n + r > j$. Thus, for every $h = \sum_{n \ge 0} \sum_{r \ge 0} h_{n, r} x^r t^n \in B$, the transform
+
+\[
+\Psi(h) = \Psi_{m, a, b}(h)
+= \sum_{j = 0}^{\infty} \Biggl(\sum_{n = 0}^{j} \sum_{r = 0}^{j}
+h_{n, r} \, [y^j]\bigl(\mathcal{U}^r \mathcal{W}^n\bigr)\Biggr) y^j \in k[t][[y]]
+\]
+is a well-defined formal power series in $y$ with polynomial coefficients in $k[t]$.
+
+\begin{lemma}
+The map $\Psi : B \to k[t][[y]]$ is an injective ring homomorphism. Moreover, for every $h \in B$, the overlap series $\varphi_{m, a, b}(\iota(h))$ is one-sided and satisfies $\alpha_j(\varphi_{m, a, b}(\iota(h))) = [y^j]\,\Psi(h)$ in $k[[t]]$ for every $j \ge 0$.
+\end{lemma}
+
+\begin{proof}
+Additivity of $\Psi$ is immediate; multiplicativity follows because $[y^j](\mathcal{U}^{r_1 + r_2} \mathcal{W}^{n_1 + n_2}) = 0$ whenever $n_1 + n_2 + r_1 + r_2 > j$, by grouping $(n_1, n_2)$ and $(r_1, r_2)$ with fixed sums $n = n_1 + n_2$ and $r = r_1 + r_2$. By direct inspection of coefficients, $u_{m, a}$ and $w_{m, b}$ are one-sided with $\alpha_j(u_{m, a}) = U_j$ and $\alpha_j(w_{m, b}) = W_j$ for all $j \ge 0$. Since $\alpha_j(S_1 S_2) = \sum_{j_1 + j_2 = j} \alpha_{j_1}(S_1) \alpha_{j_2}(S_2)$ for one-sided $S_1, S_2 \in A$, induction gives $\alpha_j(u_{m, a}^r w_{m, b}^n) = [y^j](\mathcal{U}^r \mathcal{W}^n)$ for all $n, r, j \ge 0$. For every $h \in B$ and $n_0 \ge 0$, $(t)$-adic continuity of $\varphi_{m, a, b}$ equates $[t^{n_0}]\,\varphi_{m, a, b}(\iota(h))$ with $\sum_{s = 0}^{n_0} [t^{n_0}]\,\varphi_{m, a, b}(\iota(h_s(x) t^s))$, while all terms with $s > n_0$ in $[y^j]\,\Psi(h)$ vanish at $t^{n_0}$ because $[t^0] w_{m, b} = 0$; hence $\varphi_{m, a, b}(\iota(h))$ is one-sided and $\alpha_j(\varphi_{m, a, b}(\iota(h))) = [y^j]\,\Psi(h)$.
+To prove injectivity, suppose $h \in B \setminus \{0\}$ and let $d_0 = \min\{n + r : h_{n, r} \neq 0\}$. For $n + r < d_0$ we have $h_{n, r} = 0$; for $n + r > d_0$ we have $[y^{d_0}](\mathcal{U}^r \mathcal{W}^n) = 0$; and for $n + r = d_0$ the diagonal formula yields $[y^{d_0}](\mathcal{U}^r \mathcal{W}^n) = U_1(t)^r W_1(t)^n = U_1(t)^{d_0 - n} t^n$. Therefore
+
+\[
+[y^{d_0}]\,\Psi(h) = \sum_{n = 0}^{d_0} h_{n, d_0 - n} \, U_1(t)^{d_0 - n} t^n \in k[t].
+\]
+Because $U_1(0) = 1$ (both for $m = 1$, where $U_1(t) = 1 + t$, and for $m \ge 2$, where $U_1(t) = 1$), the polynomials $\{U_1(t)^{d_0 - n} t^n : 0 \le n \le d_0\}$ are $k$-linearly independent: if $\sum_{n = 0}^{N} \lambda_n U_1(t)^{E - n} t^n = 0$ ($N \le E$), evaluation at $t = 0$ gives $\lambda_0 = 0$, and cancelling $t$ gives $\lambda_1 = \dots = \lambda_N = 0$ by induction on $N$. Since some $h_{n, d_0 - n}$ is nonzero, $[y^{d_0}]\,\Psi(h) \neq 0$, so $\Psi(h) \neq 0$.
+
+\end{proof}
+
+Combining Lemma 5.1 with the all-$J$ conclusion established in the proof of Theorem 1.3(2), every $\varphi_{m, a, b}$-compatible pair $f, g \in B$ with $g \neq 0$ satisfies a relation
+
+\[
+B_P(y) \, \Psi(f) = A_P(y) \, \Psi(g) \qquad \text{in } k[t][[y]],
+\]
+where $A_P(y) = \sum_{i = 0}^{D} a_i(t) y^i$ and $B_P(y) = \sum_{i = 0}^{D} b_i(t) y^i$ are polynomials in $y$ of degree at most $D$ over $k[t]$ with $B_P \neq 0$.
+
+\subsection{Piecewise-Convex Degree Envelope and Window Bounds}
+
+For integers $d \ge 1$, $K \ge 1$, and $S \ge 0$, define the piecewise-convex degree envelope
+
+\[
+\mathcal{E}_{d, K}(S) = \lfloor S / K \rfloor \, K^d + (S \bmod K)^d.
+\]
+\begin{lemma}
+Let $d \ge 1$ and $K \ge 1$ be integers.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every $0 \le s \le K$, one has $s^d \le \mathcal{E}_{d, K}(s)$ (with equality).
+\item (Superadditivity.) For all $S_1, S_2 \ge 0$, one has $\mathcal{E}_{d, K}(S_1) + \mathcal{E}_{d, K}(S_2) \le \mathcal{E}_{d, K}(S_1 + S_2)$.
+\item (Small-jump $t$-window bound.) Let $2 \le a < b$, $q \ge 1$, and $M', M_P \ge 0$. If $L \ge 4 ((q + M' + 1)^b + M_P + 4)$ and $R, S \ge 0$ satisfy $R + q S \le q L + M'$, then
+\[
+q \, \mathcal{E}_{b, L - 1}(S) + R^a + M_P < q L^b.
+\]
+\item (Small-jump $x$-window bound.) Let $a \ge 2$, $q \ge 1$, and $M', M_P \ge 0$. If $L \ge (M' + 1)^a + M_P + 4$ and $R \ge 0$ satisfies $q R \le q L + M'$, then
+\[
+q \, \mathcal{E}_{a, L - 1}(R) + M_P < q L^a.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Claim (1) is immediate by distinguishing $s < K$ and $s = K$. For (2), write $S_\nu = q_\nu K + r_\nu$ with $0 \le r_\nu < K$ ($\nu = 1, 2$). Note that $x^d + y^d \le (x + y)^d$ for all $x, y \ge 0$ and that the first difference $\Delta_d(u) = (u + 1)^d - u^d = \sum_{\ell = 0}^{d - 1} \binom{d}{\ell} u^\ell$ is weakly increasing in $u \ge 0$ and satisfies $\Delta_d(u) \ge d u^{d - 1}$. If $r_1 + r_2 < K$, then $\mathcal{E}_{d, K}(S_1 + S_2) = (q_1 + q_2) K^d + (r_1 + r_2)^d \ge (q_1 + q_2) K^d + r_1^d + r_2^d$. If $r_1 + r_2 \ge K$, then $0 \le r_1 + r_2 - K < K$ and telescoping over $m = K - r_1$ steps gives
+\[
+r_2^d - (r_1 + r_2 - K)^d
+= \sum_{t = 0}^{m - 1} \Delta_d(r_1 + r_2 - K + t)
+\le \sum_{t = 0}^{m - 1} \Delta_d(r_1 + t)
+= K^d - r_1^d
+\]
+since $r_2 < K$, whence $r_1^d + r_2^d \le K^d + (r_1 + r_2 - K)^d$ and $\mathcal{E}_{d, K}(S_1) + \mathcal{E}_{d, K}(S_2) \le (q_1 + q_2 + 1) K^d + (r_1 + r_2 - K)^d = \mathcal{E}_{d, K}(S_1 + S_2)$.
+
+For (3), note that $b \ge 3$ and put $C = (q + M' + 1)^b$. If $S \ge L - 1$, write $S = (L - 1) + \delta$; from $q S \le q L + M'$ we get $q \delta \le q + M'$, so $\delta \le M' + 1 < L - 1$ and $R \le q + M'$. Hence $\mathcal{E}_{b, L - 1}(S) = (L - 1)^b + \delta^b$, with $\delta^b \le C$ and $R^a \le C$, so
+
+\[
+q \delta^b + R^a + M_P \le q (2 C + M_P) < q (L - 1) \le q b (L - 1)^{b - 1}
+\le q \bigl(L^b - (L - 1)^b\bigr).
+\]
+If $S < L - 1$, put $\eta = L - S \ge 2$; then $\mathcal{E}_{b, L - 1}(S) = S^b$ and $R \le q \eta + M' \le (q + M' + 1) \eta$, so $R^a \le (q + M' + 1)^a \eta^a \le C \eta^a$. When $2 \eta \le L$, we have $S \ge C + M_P + 2$ and $\eta \le S$; since $b - 1 \ge a$, telescoping gives $L^b - S^b \ge \eta b S^{b - 1} \ge \eta S^a$, so
+
+\[
+R^a + M_P \le C \eta^a + M_P < \eta (C + M_P + 2) S^{a - 1} \le \eta S^a \le q (L^b - S^b).
+\]
+When $2 \eta > L$, we have $\eta \ge C + M_P + 2$; since $b \ge a + 1$ and $L^b = (S + \eta)^b \ge S^b + \eta^b$, we get
+
+\[
+R^a + M_P \le (C + M_P) \eta^a < (C + M_P + 2) \eta^a \le \eta^{a + 1} \le \eta^b
+\le q (L^b - S^b).
+\]
+In every case, $q \, \mathcal{E}_{b, L - 1}(S) + R^a + M_P < q L^b$.
+
+For (4), whether $R \ge L - 1$ (where $R - (L - 1) \le M' + 1 < L - 1$) or $R < L - 1$, we have $\mathcal{E}_{a, L - 1}(R) \le (L - 1)^a + (M' + 1)^a$, while $a \ge 2$ gives $q (L^a - (L - 1)^a) \ge q a (L - 1)^{a - 1} \ge q (L - 1) > q (M' + 1)^a + M_P$.
+
+\end{proof}
+
+\subsection{Single-Giant-Jump Derivation Isolation and Frobenius Iteration}
+
+Call an integer $q \ge 1$ a \emph{Frobenius exponent} for $k$ if either $q = 1$, or $\mathrm{char}(k) = p > 0$ and $q = p^e$ for some $e \ge 0$. For any Frobenius exponent $q$ and any series $\mathcal{F} = \sum_{s \ge 1} F_s(t) y^s \in k[t][[y]]$, we have the Freshman's dream identity $\mathcal{F}^q = \sum_{s \ge 1} F_s(t)^q y^{q s}$. Define the $q$-step partial derivations $D_t^{[q]} : B \to B$ and $D_x^{[q]} : k[x] \to k[x]$ by
+
+\[
+D_t^{[q]}\Biggl(\sum_{m \ge 0} h_m(x) t^m\Biggr)
+= \sum_{n = 0}^{\infty} (n + 1) \, h_{q (n + 1)}(x) \, t^{q n}, \qquad
+D_x^{[q]}\Biggl(\sum_{r \ge 0} c_r x^r\Biggr)
+= \sum_{n = 0}^{\infty} (n + 1) \, c_{q (n + 1)} \, x^{q n}.
+\]
+On the subring $B^{[q]} = k[x][[t^q]] = \{h \in B : [t^m] h = 0 \text{ whenever } q \nmid m\}$, the operator $D_t^{[q]}$ is a $k[x]$-linear derivation satisfying the Leibniz rule $D_t^{[q]}(f g) = D_t^{[q]}(f) g + f D_t^{[q]}(g)$ and power rule $D_t^{[q]}(g^n) = n g^{n - 1} D_t^{[q]}(g)$; when $\mathrm{char}(k) = p > 0$ and $q = p^e$, an element $h \in B^{[p^e]}$ lies in $B^{[p^{e + 1}]}$ whenever $D_t^{[p^e]}(h) = 0$. Analogously, on $k[x^q]$, the operator $D_x^{[q]}$ is a $k$-linear derivation whose kernel for $q = p^e$ in characteristic $p$ lies in $k[x^{p^{e + 1}}]$.
+
+\begin{lemma}[Single-giant-jump window isolation]
+Let $q$ be a Frobenius exponent for $k$, let $B_P(y) = \sum_{i = 0}^{D} b_i(t) y^i$ and $A_P(y) = \sum_{i = 0}^{D} a_i(t) y^i$ in $k[t][[y]]$ with $B_P \neq 0$, and suppose $2 \le a < b$ and $m \ge 1$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $f, g \in k[x][[t^q]]$ satisfy $B_P \, \Psi(f) = A_P \, \Psi(g)$, then $D_t^{[q]}(f) \, g = f \, D_t^{[q]}(g)$ in $B$.
+\item If $p_0, q_0 \in k[x^q]$ satisfy $B_P \, \Psi(p_0) = A_P \, \Psi(q_0)$, then $D_x^{[q]}(p_0) \, q_0 = p_0 \, D_x^{[q]}(q_0)$ in $k[x]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $M_P = \max_{0 \le i \le D} \max(\deg_t a_i, \deg_t b_i)$.
+(1) We show that $B_P \, \Psi(D_t^{[q]}(f)) = A_P \, \Psi(D_t^{[q]}(g))$ in $k[t][[y]]$. Fix any $M' \ge 0$ and $d \ge 0$. For any $h \in k[x][[t^q]]$ and any $i \le \min(D, M')$, every nonzero term of $[y^{M' - i}]\,\Psi(h)$ arises from $\mathcal{U}^r (\mathcal{W}^q)^n$, whose $y^{M' - i}$-coefficient has $t$-degree at most $(M' - i)^b \le (M')^b$ (since $u_1^a + u_2^b \le (u_1 + u_2)^b$ and $q s^b \le (q s)^b$ for $q \ge 1$); hence when $d > (M')^b + M_P$, the coefficient $[t^d][y^{M'}]$ vanishes on both sides of $B_P \, \Psi(D_t^{[q]}(f)) = A_P \, \Psi(D_t^{[q]}(g))$.
+
+Assume now that $0 \le d \le (M')^b + M_P$, and set
+
+\[
+L = \max\bigl(D, \, m, \, 2, \, 4 ((q + M' + 1)^b + M_P + 4)\bigr), \qquad
+J = q L + M' \ge D.
+\]
+Because $L \ge \max(m, 2)$, we have $W_s(t) = t^{s^b}$ for all $s \ge L$, so $\mathcal{W}^q = \mathcal{W}_< + \mathcal{W}_= + \mathcal{W}_>$ decomposes into three disjoint ranges:
+
+\[
+\mathcal{W}_< = \sum_{s = 1}^{L - 1} W_s(t)^q y^{q s}, \qquad
+\mathcal{W}_= = t^{q L^b} y^{q L}, \qquad
+\mathcal{W}_> = \sum_{s = L + 1}^{\infty} t^{q s^b} y^{q s}.
+\]
+By the commutative binomial theorem, for every $n \ge 0$ there exist $\mathcal{R}_1, \mathcal{R}_2 \in k[t][[y]]$ such that
+
+\[
+(\mathcal{W}^q)^n
+= \mathcal{W}_<^n + n \, \mathcal{W}_= \mathcal{W}_<^{n - 1}
++ \mathcal{W}_=^2 \mathcal{R}_2 + \mathcal{W}_> \mathcal{R}_1.
+\]
+Fix any $i \in \{0, \dots, D\}$, any $c(t) \in k[t]$ with $\deg_t c \le M_P$, and any $n, r \ge 0$, and examine the coefficient of $t^{q L^b + d}$ in $c(t) \, [y^{J - i}](\mathcal{U}^r (\mathcal{W}^q)^n)$ across the four summands:
+
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Small jumps $\mathcal{W}_<^n$:} By induction on $n$ using Lemma 5.2(1)--(2), every nonzero $[y^u](\mathcal{W}_<^n)$ has $u = q S$ and $\deg_t \le q \, \mathcal{E}_{b, L - 1}(S)$, while $\deg_t([y^R]\,\mathcal{U}^r) \le R^a$. For $R + q S = J - i \le q L + M'$, Lemma 5.2(3) gives $\deg_t c + R^a + q \, \mathcal{E}_{b, L - 1}(S) < q L^b$, so the coefficient of $t^{q L^b + d}$ is $0$.
+\item \emph{Double giant jumps $\mathcal{W}_=^2 \mathcal{R}_2$:} Every monomial has $y$-exponent at least $2 q L > q L + M' \ge J - i$ (since $L > M'$), so $[y^{J - i}]$ is identically $0$.
+\item \emph{Overshoot jumps $\mathcal{W}_> \mathcal{R}_1$:} Every $y$-coefficient is divisible in $k[t]$ by $t^{q (L + 1)^b}$. Since $q (L + 1)^b - q L^b \ge q b L^{b - 1} \ge L > (M')^b + M_P \ge d$, we have $q L^b + d < q (L + 1)^b$, so the coefficient of $t^{q L^b + d}$ is $0$.
+\item \emph{Single giant jump $n \mathcal{W}_= \mathcal{W}_<^{n - 1}$:} For $n = 0$ or $i > M'$ (where $J - i < q L$), the contribution is $0$. For $n \ge 1$ and $i \le M'$, we have $J - i - q L = M' - i < q L$, on which range $\mathcal{W}_<$ agrees coefficientwise with $\mathcal{W}^q$; thus the contribution to $t^{q L^b + d}$ equals $[t^d]\bigl(n \, c(t) \, [y^{M' - i}](\mathcal{U}^r (\mathcal{W}^q)^{n - 1})\bigr)$.
+\end{itemize}
+Summing over all $(q n, r)$ for $h \in k[x][[t^q]]$ gives
+
+\[
+[t^{q L^b + d}]\bigl(c(t) \, [y^{J - i}]\,\Psi(h)\bigr)
+= \begin{cases}
+[t^d]\bigl(c(t) \, [y^{M' - i}]\,\Psi(D_t^{[q]}(h))\bigr), & \text{if } i \le M', \\
+0, & \text{if } i > M'.
+\end{cases}
+\]
+Extracting $[t^{q L^b + d}][y^J]$ from $B_P \, \Psi(f) = A_P \, \Psi(g)$ and summing over $0 \le i \le D$ yields
+\[
+  [t^d][y^{M'}]\bigl(B_P \, \Psi(D_t^{[q]}(f))\bigr) = [t^d][y^{M'}]\bigl(A_P \, \Psi(D_t^{[q]}(g))\bigr).
+\]
+Thus $B_P \, \Psi(D_t^{[q]}(f)) = A_P \, \Psi(D_t^{[q]}(g))$ in the integral domain $k[t][[y]]$. Multiplying by $\Psi(g)$, substituting $A_P \Psi(g) = B_P \Psi(f)$, and using multiplicativity of $\Psi$ gives $B_P \, \Psi(D_t^{[q]}(f) g) = B_P \, \Psi(f D_t^{[q]}(g))$. Cancelling $B_P \neq 0$ and applying injectivity of $\Psi$ (Lemma 5.1) yields $D_t^{[q]}(f) g = f D_t^{[q]}(g)$.
+
+(2) The proof for $p_0, q_0 \in k[x^q]$ is completely parallel, splitting $\mathcal{U}^q = \mathcal{U}_< + t^{q L^a} y^{q L} + \mathcal{U}_>$ at $L = \max(D, m, 2, (M' + 1)^a + M_P + 4)$ and $J = q L + M'$, applying Lemma 5.2(4) to discard $\mathcal{U}_<^n$ below $q L^a$ and $q (L + 1)^a - q L^a \ge q a L^{a - 1} \ge L > (M')^a + M_P$ to discard $\mathcal{U}_> \mathcal{R}_1$ above $q L^a + (M')^a + M_P$, and extracting $[t^{q L^a + d}][y^J]$ for $0 \le d \le (M')^a + M_P$ to obtain $B_P \, \Psi(D_x^{[q]}(p_0)) = A_P \, \Psi(D_x^{[q]}(q_0))$ and hence $D_x^{[q]}(p_0) q_0 = p_0 D_x^{[q]}(q_0)$. Note that restricting to $k[x^q]$ is essential in positive characteristic so that Freshman's dream removes intermediate mixed powers of $\mathcal{U}$.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.4]
+Every constant pair $f = c g$ ($c \in k$) is trivially $\varphi_{m, a, b}$-compatible (take $f' = c$, $g' = 1$). Conversely, let $f, g \in B$ with $g \neq 0$ be $\varphi_{m, a, b}$-compatible. If $f = 0$, take $c = 0$. Assume $f \neq 0$, and put $r = \min(\mathrm{ord}_t(f), \mathrm{ord}_t(g))$, writing $f = t^r f_1$ and $g = t^r g_1$. Since $\varphi_{m, a, b}(t^r) \neq 0$ in the domain $A$, the pair $(f_1, g_1)$ is still $\varphi_{m, a, b}$-compatible, and either $[t^0] g_1 \neq 0$ or $[t^0] f_1 \neq 0$. In the latter case, swapping the roles of $f_1$ and $g_1$ (their partner $f'$ is nonzero because $\varphi_{m, a, b}(\iota(f_1)) \iota(g') \neq 0$) yields $g_1 = c f_1$ with $c \in k^\times$, whence $f = c^{-1} g$. We may therefore assume without loss of generality that $g_0 = [t^0] g \in k[x] \setminus \{0\}$, and set $f_0 = [t^0] f \in k[x]$.
+By Theorem 1.3(2) and Lemma 5.1, there exist $D \ge 0$ and $A_P, B_P \in k[t][[y]]$ supported in $y$-degrees at most $D$, with $B_P \neq 0$, such that $B_P \, \Psi(f) = A_P \, \Psi(g)$. We first prove $f g_0 = f_0 g$ in $B$.
+
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Case 1: $\mathrm{char}(k) = 0$.} Applying Lemma 5.3(1) with $q = 1$ gives $D_t^{[1]}(f) g = f D_t^{[1]}(g)$. Set $E = f g_0 - f_0 g \in B$; then $D_t^{[1]}(E) g = E D_t^{[1]}(g)$. If $E \neq 0$, then $n_0 = \mathrm{ord}_t(E) \ge 1$ (since $[t^0] E = f_0 g_0 - f_0 g_0 = 0$); comparing $[t^{n_0 - 1}]$ on both sides gives $n_0 ([t^{n_0}] E) g_0 = 0$, contradicting $n_0 \neq 0$ in $k$, $[t^{n_0}] E \neq 0$, and $g_0 \neq 0$.
+\item \emph{Case 2: $\mathrm{char}(k) = p > 0$.} We prove by induction on $e \ge 0$ that $F_e = f g^{p^e - 1}$ and $G_e = g^{p^e}$ both lie in $k[x][[t^{p^e}]]$. For $e = 0$ this is trivial. Given the claim for $e$, multiplying $B_P \, \Psi(f) = A_P \, \Psi(g)$ by $\Psi(g^{p^e - 1})$ yields $B_P \, \Psi(F_e) = A_P \, \Psi(G_e)$ with the \emph{same} $A_P, B_P$. By Lemma 5.3(1) with $q = p^e$, we have $D_t^{[p^e]}(F_e) G_e = F_e D_t^{[p^e]}(G_e)$. By the Leibniz and power rules in characteristic $p$ (where $p - 1 \equiv -1 \pmod{p}$ and $p \equiv 0 \pmod{p}$),
+\[
+D_t^{[p^e]}\bigl(F_e G_e^{p - 1}\bigr)
+= \bigl(D_t^{[p^e]}(F_e) G_e - F_e D_t^{[p^e]}(G_e)\bigr) G_e^{p - 2} = 0, \qquad
+D_t^{[p^e]}\bigl(G_e^p\bigr) = p G_e^{p - 1} D_t^{[p^e]}(G_e) = 0,
+\]
+\end{itemize}
+so $F_{e + 1} = F_e G_e^{p - 1}$ and $G_{e + 1} = G_e^p$ both lie in $k[x][[t^{p^{e + 1}}]]$, completing the induction (without assuming $k$ perfect). Now if $E = f g_0 - f_0 g \neq 0$, let $n_0 = \mathrm{ord}_t(E) \ge 1$ and choose $e = n_0$, so $n_0 < p^{n_0}$ and $p^e \nmid n_0$. Put $q = p^e$; the series $g^{q - 1} E = F_e g_0 - f_0 G_e$ lies in $k[x][[t^q]]$, so its $t^{n_0}$-coefficient is $0$, whereas $[t^0](g^{q - 1}) = g_0^{q - 1} \neq 0$ forces $\mathrm{ord}_t(g^{q - 1} E) = n_0$, a contradiction.
+
+Thus $f g_0 = f_0 g$ in $B$. In $k[t][[y]]$, we deduce $B_P \, \Psi(f_0) \Psi(g) = B_P \, \Psi(f g_0) = A_P \, \Psi(g_0) \Psi(g)$; since $g \neq 0$ implies $\Psi(g) \neq 0$ by Lemma 5.1, cancelling $\Psi(g)$ yields $B_P \, \Psi(f_0) = A_P \, \Psi(g_0)$ with $f_0, g_0 \in k[x]$ and $g_0 \neq 0$.
+
+If $f_0 = 0$, then $f g_0 = 0$ gives $f = 0 = 0 \cdot g$. Otherwise, factor out $x^v$ where $v = \min(\nu_0(f_0), \nu_0(g_0))$, writing $f_0 = x^v p_1$ and $g_0 = x^v q_1$, and cancel $\Psi(x^v) \neq 0$ to obtain $B_P \, \Psi(p_1) = A_P \, \Psi(q_1)$. Swapping $(p_1, B_P)$ with $(q_1, A_P)$ if necessary (noting $A_P \neq 0$ when $p_1 \neq 0$), we may assume $q_1(0) \neq 0$. Running the exact same argument with Lemma 5.3(2) and $D_x^{[q]}$ in place of Lemma 5.3(1) and $D_t^{[q]}$ --- in characteristic zero directly at $q = 1$, and in characteristic $p > 0$ proving by induction on $e \ge 0$ that $p_1 q_1^{p^e - 1}, q_1^{p^e} \in k[x^{p^e}]$ and evaluating $q_1^{p^{r_0} - 1}(p_1 q_1(0) - p_1(0) q_1)$ at $r_0 = \nu_0(p_1 q_1(0) - p_1(0) q_1) < p^{r_0}$ --- forces $p_1 q_1(0) = p_1(0) q_1$. Setting $c = p_1(0) q_1(0)^{-1} \in k$, we obtain $p_1 = c q_1$, hence $f_0 = c g_0$, and finally $f g_0 = c g_0 g$, which gives $f = c g$ upon cancelling $g_0 \neq 0$ in $B$.
+
+\end{proof}
+
+\section{Infinitely Many Pairwise Inequivalent Wild Thickenings}
+
+We finally prove Theorem 1.5 and Corollary 1.6. Write $\varphi_1 = \sigma_{-1}$, so $\varphi_1(x) = x^{-1}$ and $\varphi_1(t) = t x^{-1}$. The first key ingredient is the explicit lifting of the four-parameter group of automorphisms of $\mathbb{P}^2_k$ stabilizing a projective line and its two distinguished points $\{0, \infty\}$ to exact chart-and-overlap automorphisms of $\mathfrak{X}_1$.
+
+\begin{lemma}[Projective lifts and infinitesimal rigidity of $\varphi_1$]
+Let $k$ be any field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For all $\alpha, c \in k^\times$ and $a_0, a_1 \in k$, the substitutions
+\[
+\gamma_0(x) = \frac{\alpha x + a_0 t}{1 - a_1 t}, \quad
+\gamma_0(t) = \frac{c t}{1 - a_1 t}, \qquad
+\gamma_1(x) = \frac{\alpha^{-1} x - \alpha^{-1} a_1 t}{1 + \alpha^{-1} a_0 t}, \quad
+\gamma_1(t) = \frac{\alpha^{-1} c t}{1 + \alpha^{-1} a_0 t}
+\]
+define $(t)$-preserving $k$-algebra automorphisms $\gamma_0, \gamma_1 : B \xrightarrow{\sim} B$ with compatible overlap extensions $\Gamma_0, \Gamma_1 : A \xrightarrow{\sim} A$ satisfying $\Gamma_1 \circ \varphi_1 = \varphi_1 \circ \Gamma_0$.
+
+\item Let $N \ge 4$, let $\varphi : A \xrightarrow{\sim} A$ agree with $\varphi_1$ modulo $t^N$, and suppose $\psi_0, \psi_1 : B \xrightarrow{\sim} B$ are $(t)$-preserving $k$-algebra automorphisms with overlap extensions $\Psi_0, \Psi_1 : A \xrightarrow{\sim} A$ satisfying $\Psi_1(\varphi(S)) \equiv \varphi_1(\Psi_0(S)) \pmod{t^{N + 1}}$ for all $S \in A$. Then there exist chart automorphisms $\psi'_0, \psi'_1$ with overlap extensions $\Psi'_0, \Psi'_1$ satisfying the same congruence modulo $t^{N + 1}$ together with
+\[
+\psi'_\nu(x) \equiv x \pmod{t^N}, \qquad
+\psi'_\nu(t) \equiv t \pmod{t^N} \qquad (\nu \in \{0, 1\}).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $1 - b_1 t \in B^\times$ for every $b_1 \in k$ and $[t^0]\,\iota(\gamma_0(x)) = \alpha x \in A^\times$, $(t)$-adically finite substitution yields compatible $k$-algebra endomorphisms $\gamma_0$ of $B$ and $\Gamma_0$ of $A$, with explicit two-sided inverse given by the parameter tuple $(\alpha^{-1}, c^{-1}, -\alpha^{-1} c^{-1} a_0, -c^{-1} a_1)$ (checked on the generators $x, t$ via Lemma 2.1(1)), and analogously for $(\gamma_1, \Gamma_1)$. On generators,
+\[
+\gamma_1(x) \cdot \varphi_1(\gamma_0(x))
+= \frac{\alpha^{-1} x (1 - a_1 t x^{-1})}{1 + \alpha^{-1} a_0 t} \cdot
+\frac{\alpha x^{-1} (1 + \alpha^{-1} a_0 t)}{\varphi_1(1 - a_1 t)}
+= 1
+\]
+and $\gamma_1(t) \cdot \varphi_1(\gamma_0(x)) = \alpha^{-1} c t \cdot \alpha x^{-1} \varphi_1(1 - a_1 t)^{-1} = \varphi_1(\gamma_0(t))$, so $\Gamma_1 \circ \varphi_1 = \varphi_1 \circ \Gamma_0$ by Lemma 2.1(1).
+
+(2) Because $\psi_0, \psi_1$ preserve $(t)$, both $\psi_\nu$ and $\Psi_\nu$ are automatically $(t)$-adically continuous (any multiple of $t^M$ is mapped into $(\psi_\nu(t))^M$), so $\Psi_1(\varphi_1(S)) \equiv \varphi_1(\Psi_0(S)) \pmod{t^N}$ for all $S \in A$. Writing $p_\nu = [t^0]\,\psi_\nu(x) \in k[x]$, the congruence at $S = x$, $n = 0$ gives $p_1(x) p_0(x^{-1}) = 1$ in $k[x, x^{-1}]$; comparing maximum and minimum Laurent exponents forces $p_0(x) = \alpha x^{v_0}$ with $\alpha \in k^\times$, and surjectivity of $\psi_0$ modulo $t$ gives $q(p_0(x)) = x$ for $q = [t^0]\,\psi_0^{-1}(x)$, forcing $v_0 = 1$, so $p_0(x) = \alpha x$ and $p_1(x) = \alpha^{-1} x$. At $S = t$, $n = 1$, writing $c_\nu = [t^1]\,\psi_\nu(t) \in k[x]$ gives $c_0(x^{-1}) = \alpha c_1(x)$, forcing $c_0 = c \in k$ (nonpositive versus non-negative $x$-exponents), with $c \neq 0$ by surjectivity of $\psi_0$ onto $t$ modulo $t^2$. Post-composing $(\psi_0, \psi_1)$ with the inverse of the $(\alpha, c, 0, 0)$ lift from (1) normalizes $[t^0]\,\eta_\nu(x) = x$, $[t^0]\,\eta_\nu(t) = 0$, and $[t^1]\,\eta_\nu(t) = 1$ while preserving the intertwining congruence modulo $t^{N + 1}$ (since $\Gamma_1^{-1} \circ \varphi_1 = \varphi_1 \circ \Gamma_0^{-1}$ holds identically).
+
+Whenever a normalized pair obeys $\eta_1(x) \equiv x \pmod{t^r}$ ($r \ge 1$), expanding $\mathrm{H}_1(x) \mathrm{H}_1(x^{-1}) = 1$ gives $\mathrm{H}_1(x^{-1}) \equiv x^{-1} \pmod{t^r}$ and $[t^r]\,\mathrm{H}_1(x^{-1}) = -x^{-2} ([t^r]\,\eta_1(x))$. At $r = 1$, reading $S = x$ gives
+
+\[
+-x^{-2} \bigl([t^1]\,\eta_1(x)\bigr) = \bigl([t^1]\,\eta_0(x)\bigr)(x^{-1}) \, x^{-1}.
+\]
+Since the left-hand side has only $x$-exponents $e \ge -2$, the polynomial $[t^1]\,\eta_0(x)$ has degree at most $1$, say $a_0 + a_1 x$. Post-composing with the inverse of the $(1, 1, a_0, a_1)$ lift from (1) produces $(\psi'_0, \psi'_1, \Psi'_0, \Psi'_1)$ with $[t^1]\,\psi'_0(x) = 0$, which immediately forces $[t^1]\,\psi'_1(x) = 0$ while keeping $[t^0]\,\psi'_\nu(x) = x$, $[t^0]\,\psi'_\nu(t) = 0$, and $[t^1]\,\psi'_\nu(t) = 1$.
+
+At $r = 2$, reading $S = x$ yields $-x^{-2}([t^2]\,\psi'_1(x)) = ([t^2]\,\psi'_0(x))(x^{-1}) x^{-2}$, which forces $[t^2]\,\psi'_0(x) = b_0 \in k$ and $[t^2]\,\psi'_1(x) = -b_0 \in k$, while reading $S = t$ yields $([t^2]\,\psi'_1(t)) x^{-1} = ([t^2]\,\psi'_0(t))(x^{-1}) x^{-2}$, forcing $[t^2]\,\psi'_0(t) = [t^2]\,\psi'_1(t) = 0$ (exponents $e \ge -1$ versus $e \le -2$). Now, using $N \ge 4$, read the $S = t$ equation at $r = 3$: since $\Psi'_1(t x^{-1}) = \Psi'_1(t) \Psi'_1(x^{-1})$ and $[t^2]\,\Psi'_1(x^{-1}) = -x^{-2}(-b_0) = b_0 x^{-2}$, we obtain
+
+\[
+\bigl([t^3]\,\psi'_1(t)\bigr) x^{-1} + b_0 x^{-2}
+= \bigl([t^3]\,\psi'_0(t)\bigr)(x^{-1}) \, x^{-3}.
+\]
+Extracting the coefficient of $x^{-2}$ gives $b_0 = 0$ in \emph{every} characteristic (the remaining terms being supported in $e \ge -1$ and $e \le -3$, respectively). Thus $\psi'_\nu(x) \equiv x$ and $\psi'_\nu(t) \equiv t \pmod{t^3}$. Finally, by induction on $r$ for $3 \le r < N$, the $S = x$ identity $-x^{-2}([t^r]\,\psi'_1(x)) = ([t^r]\,\psi'_0(x))(x^{-1}) x^{-r}$ separates $e \ge -2$ from $e \le -r \le -3$, and the $S = t$ identity $([t^r]\,\psi'_1(t)) x^{-1} = ([t^r]\,\psi'_0(t))(x^{-1}) x^{-r}$ separates $e \ge -1$ from $e \le -r \le -3$, so all four degree-$r$ coefficients vanish.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.5 and Corollary 1.6]
+For each integer $m \ge 3$, consider $\widetilde{\varphi}_m = \varphi_{m, 2, 3}$. Every monomial in $u_{m, 2} - x^{-1}$ has $t$-degree $j^2 \ge m^2$, and every monomial in $w_{m, 3} - t x^{-1}$ has $t$-degree $j^3 \ge m^3 > m^2$. By Lemma 2.1(2), $\widetilde{\varphi}_m(S) \equiv \varphi_1(S) \pmod{t^{m^2}}$ for every $S \in A$, and applying the involution $\varphi_1$ gives $\widetilde{\varphi}_m^{-1}(S) \equiv \varphi_1(S) \pmod{t^{m^2}}$ as well. Moreover, at $n = m^2$, we have
+\[
+[t^{m^2}]\,\widetilde{\varphi}_m(x) = x^{-m}, \qquad
+[t^{m^2}]\,\widetilde{\varphi}_m^{-1}(x) = x^{-(m^2 - m + 2)}.
+\]
+Indeed, the first equality is direct from $u_{m, 2}$; for the second, write $\widetilde{\varphi}_m^{-1}(x) = x^{-1} + t^{m^2} R$ and evaluate $\widetilde{\varphi}_m(x^{-1} + t^{m^2} R) = x$ at $t^{m^2}$: from $\widetilde{\varphi}_m(x) \widetilde{\varphi}_m(x^{-1}) = 1$ we get $[t^{m^2}]\,\widetilde{\varphi}_m(x^{-1}) = -x^{2 - m}$, while $[t^{m^2}](\widetilde{\varphi}_m(t)^{m^2} \widetilde{\varphi}_m(R)) = x^{-m^2} ([t^0] R)(x^{-1})$, yielding $([t^0] R)(x^{-1}) = x^{m^2 - m + 2}$ and hence $[t^0] R = x^{-(m^2 - m + 2)}$.
+
+Note that for every $m \ge 3$, we have $m^2 \ge 9 \ge 4$ and \emph{both} $e = m$ and $e = m^2 - m + 2$ satisfy the strict inequalities $2 < e < m^2$. Suppose for contradiction that $\tau \in \{\widetilde{\varphi}_m, \widetilde{\varphi}_m^{-1}\}$ were intertwined with $\varphi_1$ modulo $t^{m^2 + 1}$ by $(t)$-preserving chart automorphisms $\psi_0, \psi_1$. Applying Lemma 6.1(2) with $N = m^2$ yields normalized $(\psi'_0, \psi'_1, \Psi'_0, \Psi'_1)$ agreeing with the identity modulo $t^N$. Writing $\tau(x) = x^{-1} + x^{-e} t^N + O(t^{N + 1})$ and evaluating $[t^N]\,\Psi'_1(\tau(x)) = [t^N]\,\varphi_1(\Psi'_0(x))$ gives
+
+\[
+-x^{-2} \bigl([t^N]\,\psi'_1(x)\bigr) + x^{-e}
+= \bigl([t^N]\,\psi'_0(x)\bigr)(x^{-1}) \, x^{-N}.
+\]
+Because $-N < -e < -2$, extracting the coefficient of $x^{-e}$ yields $1 = 0$, a contradiction. Setting $\Phi_r = \widetilde{\varphi}_{r + 3}$ ($r \ge 0$) and combining with Theorem 1.4 proves parts (1) and (2) of Theorem 1.5.
+
+For part (3), let $r \neq s$ and let $\psi_0, \psi_1$ be $(t)$-preserving chart automorphisms. If $r < s$, then $(r + 3)^2 + 1 \le (s + 3)^2$, so $\Phi_s$ agrees with $\varphi_1$ modulo $t^{(r + 3)^2 + 1}$; any exact intertwining of $\Phi_r$ or $\Phi_r^{-1}$ with $\Phi_s$ therefore restricts to an intertwining modulo $t^{(r + 3)^2 + 1}$ with $\varphi_1$, contradicting (2). If $s < r$, note that for any $(t)$-preserving automorphism $\eta : B \xrightarrow{\sim} B$, the inverse $\eta^{-1}$ also preserves $(t)$: reducing modulo $(t)$ defines a surjective $k$-algebra endomorphism $\bar{\eta} : k[x] \to k[x]$ (so $\deg_x \bar{\eta}(x) \ge 1$), and $0 = [t^0]\,\eta(\eta^{-1}(t)) = ([t^0]\,\eta^{-1}(t))(\bar{\eta}(x))$ forces $[t^0]\,\eta^{-1}(t) = 0$. Inverting an intertwining $\Psi_1 \circ \Phi_r = \Phi_s \circ \Psi_0$ gives $\Psi_1^{-1} \circ \Phi_s = \Phi_r \circ \Psi_0^{-1}$, while inverting $\Psi_1 \circ \Phi_r^{-1} = \Phi_s \circ \Psi_0$ gives $\Psi_0^{-1} \circ \Phi_s^{-1} = \Phi_r \circ \Psi_1^{-1}$; since $s < r$, both fall under the ascending-index case already excluded. This completes the proof of Theorem 1.5.
+
+Finally, Corollary 1.6 follows immediately by taking $d = 1$ in Theorem 1.2(1) for the first assertion and $(m, a, b) = (1, 2, 3)$ in Theorem 1.4 for the second and third assertions (with Theorem 1.5 supplying infinitely many further explicit examples).
+
+\end{proof}
+
+\section{Formal Verification Summary}
+
+All definitions, lemmas, and theorems of Sections~1--6 are formalized over every field $k$ in
+\texttt{Mathoverflow511466.lean} (8,791 lines, in namespace \texttt{Mathoverflow511466}) over
+Mathlib, requiring just two public imports (\texttt{Algebra.\allowbreak{}Polynomial.\allowbreak{}Laurent}
+and \texttt{RingTheory.\allowbreak{}PowerSeries.\allowbreak{}Basic} in \texttt{Mathlib}) and one
+private import (\texttt{RingTheory.\allowbreak{}PowerSeries.\allowbreak{}Inverse}). The
+twenty-three public definitions fall into three groups:
+\begin{itemize}[leftmargin=1.6em]
+\item rings, maps, coordinates, and lacunary series: \leandecl{Chart}{48},
+  \leandecl{Overlap}{51}, \leandecl{toOverlap}{54}, the map
+  \leandecl{polynomialInChart}{58}, \leandecl{coordinateX}{62}, \leandecl{inverseX}{66},
+  \leandecl{sparseSeries}{70}, \leandecl{tailSparseSeries}{76}, \leandecl{wildX}{82}, and
+  \leandecl{wildT}{86};
+\item compatibility, regularity, rationality, and gluing laws: \leandecl{Compatible}{91},
+  \leandecl{IsGlobalRegular}{96}, \leandecl{IsRational}{100}, the degree predicate
+  \leandecl{HasBoundedXDegree}{106}, the bounded-degree variant
+  \leandecl{IsXDegreeRational}{110}, \leandecl{IsConstant}{114}, and
+  \leandecl{GluesLine}{118};
+\item $(t)$-adic continuity, one-sidedness, and intertwinings:
+  \leandecl{IsTAdicContinuous}{124}, \leandecl{IsOneSided}{130}, the extractor
+  \leandecl{negCoeffSeries}{134}, \leandecl{PreservesIdealT}{138},
+  \leandecl{IntertwinesMod}{143}, and \leandecl{Intertwines}{153}.
+\end{itemize}
+Table~\ref{tab:lean} lists all eight exported theorems in \texttt{Mathoverflow511466}. Direct
+checking with the Lean~4 kernel (\texttt{\#print axioms}) and \texttt{comparator} verifies zero
+\texttt{sorry}, zero \texttt{decide} or \texttt{native\us{}decide}, zero heartbeat overrides, and
+exclusively the standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}).
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems in \texttt{Mathoverflow511466.lean} (namespace \texttt{Mathoverflow511466}).}\label{tab:lean}
+{\footnotesize
+\begin{tabular}{@{}l r p{0.40\textwidth}@{}}
+\toprule
+Theorem & Line & Paper reference and content \\
+\midrule
+\texttt{overlap\us{}subst\us{}aut} & \texttt{\#L1116} & \raggedright\arraybackslash Proposition~1.1: existence and $(t)$-adic uniqueness of overlap automorphisms \\
+\texttt{standard\us{}thickening\us{}rational} & \texttt{\#L1760} & \raggedright\arraybackslash Theorem~1.2(1): involutive $\mathcal{O}_{\mathbb{P}^1}(d)$ thickenings ($d \ge 1$) have field $k(x, t)$ \\
+\texttt{weierstrass\us{}preparation\us{}chart} & \texttt{\#L2146} & \raggedright\arraybackslash Theorem~1.3(1): formal Weierstrass preparation $u g = t^r P$ in $k[x][[t]]$ \\
+\texttt{formal\us{}gaga\us{}polynomial\us{}recurrence} & \texttt{\#L2460} & \raggedright\arraybackslash Theorem~1.3(2): one-sided formal GAGA and $k[t]$-recurrence descent \\
+\texttt{nonpositive\us{}degree\us{}dichotomy} & \texttt{\#L2969} & \raggedright\arraybackslash Theorem~1.2(2)--(3): sharp failure of rationality for $d = 0$ and $d \le -1$ \\
+\texttt{wild\us{}family\us{}constant} & \texttt{\#L6721} & \raggedright\arraybackslash Theorem~1.4: $\varphi_{m, a, b}$ ($m \ge 1$, $2 \le a < b$) has constant function field $k$ \\
+\texttt{wild\us{}family\us{}infinitely\us{}many\us{}nonisomorphic} & \texttt{\#L8573} & \raggedright\arraybackslash Theorem~1.5: order-$(r + 3)^2$ obstruction and pairwise inequivalent family $\Phi_r$ \\
+\texttt{mathoverflow\us{}511466} & \texttt{\#L8772} & \raggedright\arraybackslash Corollary~1.6: affirmative resolution of all three questions of~\cite{Tim26} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bad04}
+L.~B\u{a}descu, \emph{Projective Geometry and Formal Geometry}, Monografie
+Matematyczne, vol.~65, Birkh\"auser Verlag, Basel, 2004,
+doi:10.1007/978-3-0348-7936-1.
+
+\bibitem{BGR84}
+S.~Bosch, U.~G\"untzer, and R.~Remmert, \emph{Non-Archimedean Analysis},
+Grundlehren der mathematischen Wissenschaften, vol.~261, Springer-Verlag,
+Berlin, 1984, doi:10.1007/978-3-642-52229-1.
+
+\bibitem{Gie77}
+D.~Gieseker, \emph{On two theorems of Griffiths about embeddings with ample
+normal bundle}, Amer. J. Math. \textbf{99} (1977), no.~6, 1137--1150,
+doi:10.2307/2374019.
+
+\bibitem{Gro61}
+A.~Grothendieck, \emph{\'El\'ements de g\'eom\'etrie alg\'ebrique. III. \'Etude
+cohomologique des faisceaux coh\'erents. I}, Inst. Hautes \'Etudes Sci. Publ.
+Math. \textbf{11} (1961), 5--167, doi:10.1007/BF02684273.
+
+\bibitem{Har68}
+R.~Hartshorne, \emph{Cohomological dimension of algebraic varieties}, Ann. of
+Math. (2) \textbf{88} (1968), no.~3, 403--450, doi:10.2307/1970720.
+
+\bibitem{Har70}
+R.~Hartshorne, \emph{Ample Subvarieties of Algebraic Varieties}, Lecture Notes
+in Mathematics, vol.~156, Springer-Verlag, Berlin, 1970,
+doi:10.1007/BFb0067839.
+
+\bibitem{Hir68}
+H.~Hironaka, \emph{On some formal imbeddings}, Illinois J.~Math.\ \textbf{12}
+(1968), no.~4, 587--602, doi:10.1215/\allowbreak{}ijm/\allowbreak{}1256053960.
+
+\bibitem{HM68}
+H.~Hironaka and H.~Matsumura, \emph{Formal functions and formal embeddings},
+J.~Math. Soc. Japan \textbf{20} (1968), no.~1--2, 52--82,
+doi:10.2969/jmsj/02010052.
+
+\bibitem{Tat71}
+J.~Tate, \emph{Rigid analytic spaces}, Invent. Math. \textbf{12} (1971), no.~4,
+257--289, doi:10.1007/BF01403307.
+
+\bibitem{Tim26}
+Timofey, \emph{Fields of formal-rational functions on formal thickenings of
+$\mathbb{P}^1$}, MathOverflow question 511466, May~20, 2026,
+\url{https://mathoverflow.net/questions/511466}.
+
+\end{thebibliography}
+
+\end{document}

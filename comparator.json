@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "enable_nanoda": true,
+  "theorem_names": [
+    "Mathoverflow511466.overlap_subst_aut",
+    "Mathoverflow511466.standard_thickening_rational",
+    "Mathoverflow511466.weierstrass_preparation_chart",
+    "Mathoverflow511466.formal_gaga_polynomial_recurrence",
+    "Mathoverflow511466.nonpositive_degree_dichotomy",
+    "Mathoverflow511466.wild_family_constant",
+    "Mathoverflow511466.wild_family_infinitely_many_nonisomorphic",
+    "Mathoverflow511466.mathoverflow_511466"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
