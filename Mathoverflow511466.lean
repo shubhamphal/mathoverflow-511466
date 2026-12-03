@@ -7565,7 +7565,7 @@ private lemma std_intertwine_higher_vanish {N : ℕ} (hN : 4 ≤ N)
           · rw [PowerSeries.coeff_X, if_neg h11, map_zero, zero_mul]
         · intro hm; exact (hm (Finset.mem_antidiagonal.mpr rfl)).elim
   exact hind N le_rfl
-
+set_option maxHeartbeats 400000 in
 private lemma std_intertwine_rigidity {N : ℕ} (hN : 4 ≤ N)
     {φ : Overlap k ≃ₐ[k] Overlap k}
     (hφ_mod : ∀ S : Overlap k, ∀ n < N,
