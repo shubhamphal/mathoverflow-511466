@@ -8206,7 +8206,7 @@ private lemma std_intertwine_rigidity {N : ℕ} (hN : 4 ≤ N)
     rw [PowerSeries.coeff_mul, Finset.sum_eq_single (0, 1)] at hh
     · change _ = _ +
         PowerSeries.coeff 0 (γ₀ (PowerSeries.C q₁)) * PowerSeries.coeff 1 (γ₀ PowerSeries.X) at hh
-      rw [PowerSeries.coeff_zero_eq_constantCoeff, hC_γ₀, hγ₀_t1, map_one, mul_one] at hh
+      rw [PowerSeries.coeff_zero_eq_constantCoeff, hC_γ₀, hγ₀_t1, Polynomial.C_1, mul_one] at hh
       exact add_left_cancel (by rw [← hh, add_zero])
     · intro uv huv hne; rw [Finset.mem_antidiagonal] at huv
       have h2ne : uv.2 ≠ 1 := fun h => hne (Prod.ext (by omega) h)
